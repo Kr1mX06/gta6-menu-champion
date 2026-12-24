@@ -1,0 +1,161 @@
+PLUGINS LUA DU MENU CHAMPION
+============================
+
+Un plugin est un petit fichier texte qui finit par .lua. Mets-le dans
+/data/krm/plugins (par FTP), puis dans le menu :
+  Leonida > Plugins Lua > Relire le dossier, et Croix sur ton plugin.
+Croix une deuxième fois l'arrête. Aucun plugin ne démarre tout seul.
+12 plugins au plus. Si un plugin a une erreur, il s'arrête et le menu dit
+pourquoi. Le détail est dans plugins.log, dans ce même dossier.
+
+
+UN PREMIER PLUGIN
+-----------------
+-- @nom Bonjour
+-- @aide Dit bonjour, puis compte les étoiles.
+notify("Bonjour")
+every(5, function()
+  if player.stars() > 0 then notify("Étoiles : " .. player.stars()) end
+end)
+
+
+LE TEMPS
+--------
+on("tick", function(dt) ... end)    environ 20 fois par seconde
+on("press", function(bouton) ... end)      et "release"
+on("stop", function() ... end)      quand on arrête le plugin (sans wait)
+every(secondes, fonction)           répète ; rend un minuteur
+after(secondes, fonction)           une fois, plus tard
+cancel(minuteur)
+wait(secondes)                      pause, sans bloquer le jeu
+time()                              secondes depuis le départ du plugin
+Une boucle doit contenir wait(), sinon le plugin est arrêté.
+
+LE JOUEUR
+---------
+player.pos()  player.heading()  player.speed()  player.velocity()
+player.height()  player.health()  player.max_health()  player.stars()
+player.weapon()  player.food()  player.drink()
+player.dead()  player.in_vehicle()  player.in_air()  player.swimming()
+player.noclip()
+player.distance(x, y, z)            z facultatif
+player.teleport(x, y, z)            sans z : pose au sol
+player.push(x, y, z)                pousse (à pied ou en voiture)
+player.set_velocity(x, y, z)
+
+VOITURES ET MONDE
+-----------------
+vehicle.kmh()  vehicle.model()  vehicle.spawn("nom")
+world.hour()  world.minute()
+world.explode(x, y, z, type)        600 m au plus
+world.sound(numéro)
+
+LA MANETTE
+----------
+pad.down("L2")   pad.stick("left")   pad.stick("right")   pad.trigger("R2")
+Boutons : CROSS CIRCLE SQUARE TRIANGLE L1 R1 L2 R2 L3 R3
+          UP DOWN LEFT RIGHT OPTIONS TOUCHPAD
+
+LE MENU CHAMPION
+----------------
+Toutes ses lignes, par leur nom écrit comme à l'écran :
+menu.on("Invincible")     menu.off("Invincible")
+menu.set("nom", valeur)   menu.get("nom")   menu.run("nom")
+Si deux pages ont une ligne du même nom : menu.on("nom", "nom de la page")
+menu.is_open()
+
+L'ÉCRAN
+-------
+Grille de 1920 x 1080, départ en haut à gauche. Couleur "#RRGGBB" ou
+"#RRGGBBAA". Le premier mot est un nom à toi : le réutiliser met à jour.
+hud.rect("id", x, y, largeur, hauteur, couleur)
+hud.bar("id", x, y, largeur, hauteur, de_0_à_1, couleur, fond)
+hud.number("id", x, y, taille, nombre, couleur, chiffres)
+hud.icon("id", x, y, taille, image, couleur)
+hud.remove("id")   hud.clear()
+48 traits au plus par plugin (un chiffre en prend 2 à 5).
+Il n'y a pas de texte à l'écran : utilise notify("...").
+
+GARDER UNE VALEUR
+-----------------
+save("record", 12)      load("record", 0)
+notify("texte")         message de la PS5, 1 toutes les 1,5 s
+print("texte")          dans plugins.log
+
+FONCTIONS DU JEU
+----------------
+local vie = native.call("GET_ENTITY_HEALTH", native.ME)   attend la réponse
+native.send("CLEAR_PED_BLOOD_DAMAGE", native.ME)          n'attend pas
+native.ME = toi, native.VEHICLE = ta voiture. 40 ordres à la fois au plus.
+La liste :
+  PLAYER_PED_ID() → entité
+  GET_PARTNER_PED() → entité
+  GET_LAST_DRIVEN_VEHICLE() → entité
+  GET_VEHICLE_PED_IS_USING(entité, vrai/faux) → entité
+  GET_ENTITY_COORDS(entité, vrai/faux) → x, y, z
+  GET_ENTITY_SPEED(entité) → nombre
+  GET_ENTITY_VELOCITY(entité, vrai/faux) → x, y, z
+  GET_ENTITY_HEALTH(entité) → entier
+  GET_ENTITY_HEIGHT_ABOVE_GROUND(entité, vrai/faux) → nombre
+  SET_ENTITY_HEALTH(entité, entier, entité, vrai/faux, vrai/faux)
+  SET_ENTITY_VELOCITY(entité, {x, y, z})
+  SET_ENTITY_ANGULAR_VELOCITY(entité, {x, y, z})
+  SET_ENTITY_ROTATION(entité, {x, y, z}, entier, vrai/faux)
+  SET_ENTITY_VISIBLE(entité, vrai/faux)
+  SET_ENTITY_INVINCIBLE(entité, vrai/faux)
+  SET_ENTITY_HAS_GRAVITY(entité, vrai/faux)
+  FREEZE_ENTITY_POSITION(entité, vrai/faux)
+  IS_ENTITY_UPSIDEDOWN(entité) → vrai/faux
+  IS_ENTITY_DEAD(entité) → vrai/faux
+  GET_PED_MAX_HEALTH(entité) → entier
+  IS_PED_JUMPING(entité) → vrai/faux
+  IS_PED_RAGDOLL(entité) → vrai/faux
+  IS_PED_SHOOTING(entité) → vrai/faux
+  IS_PED_SWIMMING(entité) → vrai/faux
+  IS_PED_SPRINTING(entité) → vrai/faux
+  SET_PED_CAN_RAGDOLL(entité, vrai/faux)
+  SET_PED_SWEAT(entité, nombre)
+  CLEAR_PED_BLOOD_DAMAGE(entité)
+  CLEAR_PED_WETNESS(entité)
+  SET_PED_MAX_MOVE_BLEND_RATIO(entité, nombre)
+  SET_PED_MIN_MOVE_BLEND_RATIO(entité, nombre)
+  CLEAR_PED_TASKS(entité, vrai/faux, vrai/faux)
+  MAKE_PED_DROP_WEAPON(entité, vrai/faux, entier, vrai/faux, vrai/faux) → entité
+  SET_PED_INFINITE_AMMO_CLIP(entité, vrai/faux)
+  REFILL_AMMO_IN_CURRENT_PED_WEAPON(entité) → vrai/faux
+  GET_PLAYER_WANTED_LEVEL(entité) → entier
+  SET_WANTED_LEVEL_FOR_PED(entité, entier)
+  CLEAR_PLAYER_WANTED_LEVEL(entité)
+  SET_POLICE_IGNORE_PLAYER(entité, vrai/faux)
+  SET_TIME_SCALE(nombre)
+  SET_CLOCK_TIME(entier, entier, entier, vrai/faux)
+  SHAKE_GAMEPLAY_CAM(entier, nombre)
+  STOP_GAMEPLAY_CAM_SHAKING(vrai/faux)
+  GET_FINAL_RENDERED_CAM_COORD() → x, y, z
+  SET_TIMECYCLE_MODIFIER_BY_HASH(entier)
+  DRAW_LIGHT_WITH_RANGE({x, y, z}, entier, entier, entier, nombre, nombre)
+  INSTANTLY_FILL_PED_POPULATION()
+  SET_VEHICLE_FIXED(entité)
+  SET_VEHICLE_LIGHTS(entité, entier)
+  SET_VEHICLE_SIREN(entité, vrai/faux)
+  START_VEHICLE_ALARM(entité)
+  SET_VEHICLE_DOOR_OPEN(entité, entier, vrai/faux, vrai/faux)
+  SET_VEHICLE_ENGINE_ON(entité, vrai/faux, vrai/faux, vrai/faux)
+  SET_VEHICLE_DIRT_LEVEL(entité, nombre)
+  SET_VEHICLE_TYRES_CAN_BURST(entité, vrai/faux)
+  SET_VEHICLE_INDICATOR_LIGHTS(entité, entier, vrai/faux)
+  SET_VEHICLE_ENGINE_HEALTH(entité, nombre)
+  SET_VEHICLE_ON_GROUND_PROPERLY(entité, vrai/faux, entier, vrai/faux) → vrai/faux
+  IS_VEHICLE_SEAT_FREE(entité, entier) → vrai/faux
+  EXPLODE_VEHICLE(entité, vrai/faux, vrai/faux, entité)
+  IS_VEHICLE_ATTACHED_TO_TRAILER(entité) → vrai/faux
+  DETACH_VEHICLE_FROM_TRAILER(entité)
+
+
+CE QUI NE MARCHE PAS
+--------------------
+Les plugins .luau, et ceux faits pour Leonida : leurs fonctions ont
+d'autres noms. Pas d'accès aux fichiers de la console ni au réseau.
+En ligne : jamais, le menu est fait pour le mode histoire.
+
+Lua 5.4.9, (c) 1994-2026 Lua.org, PUC-Rio, licence MIT.

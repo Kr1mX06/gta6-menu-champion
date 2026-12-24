@@ -1,0 +1,2 @@
+CF="--target=x86_64-unknown-elf -ffreestanding -fPIC -fvisibility=hidden -fno-stack-protector -mno-red-zone -O2 -march=znver2 -fno-asynchronous-unwind-tables -Wno-gnu-folding-constant -Wno-gnu-zero-variadic-macro-arguments -Wall -Wextra -Wno-missing-field-initializers"
+cd ~/w/new/krm-console/champ2; clang $CF -ferror-limit=60 -c champ2.c -o /tmp/c.o 2>&1 | grep -E 'error|warning' | cut -c1-190 | head -60

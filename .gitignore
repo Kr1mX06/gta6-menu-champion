@@ -1,0 +1,17 @@
+*.elf
+*.o
+*.exe
+*.asi
+*.prx
+*.sprx
+*.bin
+*.rpf
+*.pkg
+*.env
+*.key
+__pycache__/
+*avant_*
+krm-menu/champ2/krm_champ2_blob.h
+krm-menu/rt/krm_rt2c_blob.h
+krm-menu/rt/krm_emo_data.h
+champion-gta5-ps5/champ5v_blob.h

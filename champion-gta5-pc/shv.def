@@ -1,0 +1,10 @@
+LIBRARY ScriptHookV.dll
+EXPORTS
+scriptRegister == "?scriptRegister@@YAXPEAUHINSTANCE__@@P6AXXZ@Z"
+scriptUnregister == "?scriptUnregister@@YAXPEAUHINSTANCE__@@@Z"
+scriptWait == "?scriptWait@@YAXK@Z"
+nativeInit == "?nativeInit@@YAX_K@Z"
+nativePush64 == "?nativePush64@@YAX_K@Z"
+nativeCall == "?nativeCall@@YAPEA_KXZ"
+worldGetAllVehicles == "?worldGetAllVehicles@@YAHPEAHH@Z"
+worldGetAllPeds == "?worldGetAllPeds@@YAHPEAHH@Z"
