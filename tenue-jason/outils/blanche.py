@@ -27,14 +27,14 @@ def go(n):
         A=base(X,(.95,.952,.965));cx=X[...,0];yy=X[...,1];zz=X[...,2];mx=.5*(np.nanpercentile(cx,1)+np.nanpercentile(cx,99));bas=x<.165;nr=L<.3
         det=np.clip((L-flou(L,10))*.0,0,0)
         A[bas&nr]=np.array((.80,.82,.85))**2.2
-        fen=bas&nr&((x<.055)|(x>.103));A[fen]=np.array((.50,.57,.56))**2.2
+        fen=bas&nr&((x<.055)|(x>.103));A[fen]=np.array((.80,.85,.87))**2.2
         ch=x>.90;st=(x>.765)&(x<.90)&(y<.56);sem=(x>.70)&(x<.90)&(y>.50)&nr;A[sem]=np.array((.86,.87,.89))**2.2
         tige=(x>.165)&(x<.765)&(y<.90)&(yy>-.995);lan=(x>.31)&(x<.59)&(y<.60)&nr&(np.abs(x-.45)<.135)
         sx=cx-mx;t=(yy+.99)/.09;f=zz+.030*np.sin(t*4.2-.6)+.035*t;per=.021;q=np.abs((f/per)%1-.5)*per
         T=tige&~lan&(zz<.135);z=np.where(T,.0105-q,np.nan);k=np.exp(-(z/.0011)**2);k[np.isnan(k)]=0;A*=(1-.22*k)[...,None]
         g=np.clip((.045-zz)/.12,0,1)[...,None];lav=T&(((f/(2*per))%1)<.42);A=np.where(lav[...,None],A*(1-g*(1-np.array((.86,.86,.965)))),A).astype('f4')
         A[lan]*=np.array((.90,.90,.93))
-        X2=X.copy();X2[...,0]=mx+np.abs(sx);n2=np.abs(NN);print('swoosh',pose(A,H,X2,n2,swoosh((186,188,222),(130,132,178)),(mx+.04,-.945,.010),((0,0,-1),(0,1,0)),.046,(1,0,0),rot=-22,m=tige))
+        X2=X.copy();X2[...,0]=mx+np.abs(sx);n2=np.abs(NN);print('swoosh',pose(A,H,X2,n2,swoosh((186,188,222),(130,132,178)),(mx+.04,-.945,.010),((0,0,-1),(0,1,0)),.046,(1,0,0),rot=14,m=tige))
         print('badge',pose(A,H,X,NN,badge(),(mx,-.918,lo[2]+.004),((-1,0,0),(0,1,0)),.024,(0,0,-1)))
         sauve(n,A,512)
     if n=='casquette':

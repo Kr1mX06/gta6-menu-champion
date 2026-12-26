@@ -1,6 +1,6 @@
 D=/dev/shm/tenue; mkdir -p $D/d $D/p; cd $D; rm -f kits.rpf
 K=/mnt/c/ps5-autoloader/krims-menu; O=$K/vimod/bin/openrage-cli; X=$K/vimod/game/eboot.self.bin; T=$K/krm-tenue/tetes
-B=ftp://${PS5_HOST:?adresse PS5}:2121/mnt/sandbox/PPSA38500_000/app0
+B=ftp://${PS5_HOST:?adresse PS5}:${FTP_PORT:-2121}/mnt/sandbox/PPSA38500_000/app0
 s=$(date +%s)
 ( curl -s -m 80 $B/data.rpf -o data.rpf; ls -l data.rpf; $O rpf9 extract data.rpf d --decrypt --exe $X 2>&1 | tail -1 | cut -c1-300 ) &
 ( cp $T/packs.rpf .; $O rpf9 extract packs.rpf p --decrypt --exe $X 2>&1 | tail -1 | cut -c1-300 ) &

@@ -1,5 +1,5 @@
 from table import *
-b=open('C:/Users/UTILISATEUR/AppData/Local/Temp/essais/s/627537292564/scratchpad/cat_b.bin','rb').read()
+b=open(__import__('os').path.expanduser('~/vimod_essais/cat_b.bin'),'rb').read()
 C=Counter(u(o+0x18) for o in F.values());W=0
 G=sorted(((sum(v[1:4])-C[c],c) for c,v in CAT.items()),reverse=True);print('ecart total',sum(g for g,_ in G))
 for g,c in G[:25]:print(hex(c),'ecart',g,'fiches',C[c],'second',b.count(struct.pack('<I',c)))

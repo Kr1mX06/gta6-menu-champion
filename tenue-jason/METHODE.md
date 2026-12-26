@@ -2,7 +2,7 @@
 
 Marche à suivre complète, réutilisable avec une autre pièce. Jeu : GTA VI `PPSA38500`, version 01.002.001.
 
-**À savoir d'abord.** Au 26/12/2026, rien n'a encore été posé avec cette méthode. Prouvé en jeu : un paquet d'images de **voitures** modifié est bien lu. Pas prouvé : la même chose avec les paquets de **vêtements**. La partie « écriture » des scripts n'a été essayée sur aucune console.
+**À savoir d'abord.** Prouvé en jeu le 26/12/2026 : le paquet de vêtements `ttdb_peds_2_3` modifié est bien lu. Les autres paquets n'ont pas été essayés. Une pièce teintée par le jeu garde sa teinte même avec une nouvelle image : le menu CHAMPION, à partir de la version 22, l'enlève pour les pièces de sa page « Vraies sapes ».
 
 ## 1. L'idée
 
@@ -88,6 +88,8 @@ Structure d'un `.ttpf` : nombre d'images à l'octet 8, puis 16 octets par image 
 | retour | **fermé** | `python pose_blanche.py retire veste` | le jeu reprend l'original |
 
 L'original n'est lisible que jeu ouvert, et on ne pose que jeu fermé : d'où les deux temps. Le fichier du jeu n'est jamais modifié.
+
+L'envoi du paquet entier prend environ 22 minutes. Ne pas envoyer seulement le morceau changé (`leger.py`) : le serveur FTP de la PS5 coupe alors le fichier.
 
 **Une seule pièce la première fois**, sauvegarde de la partie faite avant. Console gelée : redémarrer, puis `retire` **avant** de relancer GTA. Plusieurs pièces du même paquet se posent ensemble. Aucune pose de voitures en même temps.
 

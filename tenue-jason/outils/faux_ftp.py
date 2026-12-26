@@ -26,9 +26,9 @@ class H(socketserver.StreamRequestHandler):
             elif c=='RNTO':
                 try:os.rename(rn,P(a));w('250 ok')
                 except OSError:w('550 no')
-            elif c in('LIST','RETR','STOR'):
+            elif c in('LIST','RETR','STOR','APPE'):
                 f=P(a) if a and not a.startswith('-') else R+cwd
-                if c=='RETR' and not os.path.isfile(f) or c=='STOR' and not os.path.isdir(os.path.dirname(f)):w('550 no');continue
+                if c=='RETR' and not os.path.isfile(f) or c in('STOR','APPE') and not os.path.isdir(os.path.dirname(f)):w('550 no');continue
                 w('150 go');k,_=ds.accept();n=0
                 try:
                     if c=='LIST':
@@ -39,7 +39,8 @@ class H(socketserver.StreamRequestHandler):
                             while b:=g.read(65536):k.sendall(b)
                     else:
                         cp=int(open(R+'/coupe').read()) if os.path.exists(R+'/coupe') else 1<<60
-                        with open(f,'wb') as g:
+                        with open(f,'ab' if c=='APPE' else 'r+b' if rest and not os.path.exists(R+'/tronque') else 'wb') as g:
+                            if rest and c=='STOR' and not os.path.exists(R+'/tronque'):g.seek(rest)
                             while b:=k.recv(65536):
                                 g.write(b);n+=len(b)
                                 if n>cp:raise OSError

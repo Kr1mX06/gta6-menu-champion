@@ -1,7 +1,7 @@
 # table des fiches comme menu : lit cat2.bin (catalogue ; correctif bob = parent 06CE9B27 seulement, remis ici)
 import struct,re
 from collections import Counter,defaultdict
-x=bytearray(open('C:/Users/UTILISATEUR/AppData/Local/Temp/essais/s/627537292564/scratchpad/cat2.bin','rb').read());x[0x68e0c:0x68e10]=struct.pack('<I',0x199BB539);x=bytes(x)
+x=bytearray(open(__import__('os').path.expanduser('~/vimod_essais/cat2.bin'),'rb').read());x[0x68e0c:0x68e10]=struct.pack('<I',0x199BB539);x=bytes(x)
 u=lambda o:struct.unpack_from('<I',x,o)[0];q=lambda o:struct.unpack_from('<Q',x,o)[0]
 NB=27
 st=[];a=0x9830

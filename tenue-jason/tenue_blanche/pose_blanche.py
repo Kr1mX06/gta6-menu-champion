@@ -1,4 +1,4 @@
-# Tenue blanche, IMAGE SEULE. NOM = veste | veste+capB | veste+capR | pantalon | baskets. ECRIT SUR CONSOLE sauf "blanc". Lancer seulement apres accord patron.
+# Tenue blanche, IMAGE SEULE. NOM = veste | veste+capB | veste+capR | pantalon | baskets | logosA (veste marine crocodile + requins TN, 1 paquet). ECRIT SUR CONSOLE sauf "blanc". Lancer seulement apres accord patron.
 #   blanc            : verif sur PC seulement, rien ecrit nulle part
 #   prepare NOM : GTA OUVERT (menu titre ou pause) : lit original, corrige au vol, depose dans /data/krm/tenue, relit. jeu pas touche
 #   pose    NOM : GTA FERME : met fichier prepare en service (renommage)
@@ -8,7 +8,7 @@ U='ftp://'+__import__('os').environ['PS5_HOST']+':2121';J='/mnt/sandbox/PPSA3850
 if os.environ.get('ESSAI_LOCAL'):U='ftp://127.0.0.1:2199';PAUSE=1   # faux serveur du PC, jamais console
 ICI=os.path.dirname(os.path.abspath(__file__))+'/';b=lambda n:open(ICI+n,'rb').read()
 # paquet -> pieces. casquette : zoneB ou zoneR selon couleur visiere vue en jeu
-Q=json.load(open(ICI+'correctifs.json'));PQ={'veste':['veste'],'veste+capB':['veste','casquette_zoneB'],'veste+capR':['veste','casquette_zoneR'],'pantalon':['pantalon'],'baskets':['baskets']}
+Q=json.load(open(ICI+'correctifs.json'));PQ={'veste':['veste'],'veste+capB':['veste','casquette_zoneB'],'veste+capR':['veste','casquette_zoneR'],'pantalon':['pantalon'],'baskets':['baskets'],'logosA':['veste_marine','baskets_1656'],'final':['uni_veste','uni_veste_fmt','uni_pantalon','f_casquette','f_requin','f_chaussette','baskets'],'noir':['noir_veste','noir_veste_fmt','noir_pantalon','noir_casquette','baskets'],'uni':['uni_veste','uni_veste_fmt','uni_pantalon','uni_casquette','baskets']}
 T_={'ttdb_peds_0_3.ttpf':2787090432,'ttdb_peds_1_3.ttpf':2802380800,'ttdb_peds_2_3.ttpf':2717089792}
 if os.environ.get('ESSAI_LOCAL'):
     T_={k:20<<20 for k in T_}
@@ -22,14 +22,19 @@ def taille(p):
 def etat():
     for l in c('-m','10',U+'/data/ps5-fg-ng/status.txt').stdout.decode('latin1').splitlines():
         if l.startswith('state='):return l[6:].strip()
+RATES=[0]
+def rate(m):
+    RATES[0]+=1;print('rate',RATES[0],m,flush=True)
+    if RATES[0]>=2:sys.exit('ARRET : 2 echecs, rien insiste. jeu pas touche')
+    time.sleep(5)
 def morceaux(p,n):
     for a in range(0,n,M):
         z=min(M,n-a)
-        for _ in range(3):
-            d=c('-m','60','-r',f'{a}-{a+z-1}',U+p).stdout
+        while 1:
+            t0=time.time();d=c('-m','40','-r',f'{a}-{a+z-1}',U+p).stdout
             if len(d)==z:break
-            time.sleep(2)
-        else:sys.exit(f'arret : lecture incomplete {p} a {a}')
+            rate(f'lecture {p} a {a} : {len(d)}')
+        if time.time()-t0>20:rate(f'lecture lente a {a}')
         yield a,d
 def morceaux_de(p,a,n):
     for i in range(a,a+n,M):yield i,c('-m','60','-r',f'{i}-{i+M-1}',U+p).stdout
@@ -68,15 +73,19 @@ def main(q,n):
         if taille(O+f) is not None:sys.exit('arret : fichier deja en service, original pas lisible')
         if taille(neuf)==t:sys.exit('arret : fichier prepare existe deja')   # envoi coupe avant : recommence par dessus
         voitures()
-        h=hashlib.sha256();v=0;p=subprocess.Popen(['curl.exe','-sS','--ftp-create-dirs','-T','-',U+neuf],stdin=subprocess.PIPE)
-        try:
-            for a,d in morceaux(J+f,t):
-                d,k=corrige(a,d,R);v+=k;h.update(d);p.stdin.write(d)
-                if a%(256<<20)==0:print(a>>20,'Mo',flush=True)
-        except OSError:p.wait();sys.exit('ECHEC envoi coupe, jeu pas touche')
-        except SystemExit:p.kill();raise
-        p.stdin.close()
-        if p.wait() or v!=sum(len(x) for _,x,_ in R) or taille(neuf)!=t:sys.exit('ECHEC envoi, jeu pas touche')
+        h=hashlib.sha256();v=0;fait=0;pq=[];T0=time.time()
+        def pousse():
+            nonlocal fait
+            b=b''.join(pq);pq.clear();t0=time.time()
+            r=c('-m','90','--ftp-create-dirs',*(['-a'] if fait else []),'-T','-',U+neuf,input=b);fait+=len(b)
+            if r.returncode or taille(neuf)!=fait:sys.exit(f'ARRET : envoi rate a {fait>>20} Mo, code {r.returncode} {r.stderr[-120:]}. jeu pas touche')
+            if time.time()-t0>45:rate(f'envoi lent a {fait>>20} Mo')
+            print(f'{fait>>20} Mo, {time.time()-T0:.0f} s',flush=True) if (fait>>25)%8==0 or fait==t else None
+        for a,d in morceaux(J+f,t):
+            d,k=corrige(a,d,R);v+=k;h.update(d);pq.append(d)
+            if len(pq)==4:pousse()
+        if pq:pousse()
+        if v!=sum(len(x) for _,x,_ in R) or taille(neuf)!=t:sys.exit('ECHEC envoi, jeu pas touche')
         g=hashlib.sha256()
         for _,d in morceaux(neuf,t):g.update(d)
         print('relu identique' if g.digest()==h.digest() else 'ECHEC relecture, ne pas poser',h.hexdigest())

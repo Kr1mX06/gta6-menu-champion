@@ -1,0 +1,1 @@
+exec(open('/mnt/c/ps5-autoloader/krims-menu/krm-tenue/outils/palettes.py').read().split("print(len(T))")[0]);json.dump({k[5:]:c(v) for k,v in T.items() if k.startswith('hash_')},open(R+'krm-tenue/couleurs.json','w'));print(len(T))

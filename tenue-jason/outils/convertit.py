@@ -1,10 +1,10 @@
 # WSL. fabrique correctifs images meme taille, 1 texture a la fois en RAM. console lecture seule
 import struct,subprocess,os,hashlib,shutil,json
 R='/mnt/c/ps5-autoloader/krims-menu/';E=R+'krm-tenue/tenue_blanche/';F_={}
-W={'veste':('0_3',2081),'casquette_zoneB':('0_3',5838),'casquette_zoneR':('0_3',5838),'pantalon':('1_3',5955),'baskets':('2_3',4238)}
+W={'botte_nike':('2_3',230),'veste_marine':('2_3',263),'veste':('0_3',2081),'casquette_zoneB':('0_3',5838),'casquette_zoneR':('0_3',5838),'pantalon':('1_3',5955),'baskets':('2_3',4238)}
 def fait(nom,pk,N):
     D=f'/dev/shm/bl_{nom}/';os.makedirs(D,exist_ok=True);PNG=E+nom+'.png'
-    B=f'ftp://{os.environ["PS5_HOST"]}:2121/mnt/sandbox/PPSA38500_000/app0/data/ttdb/peds/ttdb_peds_{pk}.ttpf'
+    B=f'ftp://{__import__("os").environ["PS5_HOST"]}:2121/mnt/sandbox/PPSA38500_000/app0/data/ttdb/peds/ttdb_peds_{pk}.ttpf'
     def lit(a,n):
         d=subprocess.run(['curl','-s','-m','50','-r',f'{a}-{a+n-1}',B],capture_output=True).stdout;assert len(d)==n,len(d);return d
     h=bytearray(lit(0,512<<10));n=struct.unpack_from('<I',h,8)[0];e=lambda i:16+16*i;pg=lambda i:struct.unpack_from('<I',h,e(i)+8)[0]&0x1fffff
