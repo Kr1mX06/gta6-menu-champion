@@ -167,10 +167,14 @@ static void item_do(int pg, int arg, int i, int dir, int fast)
 
 /* ---- navigation ---- */
 static u32 g_nprev; static u64 g_rep; static int g_repn; static volatile u32 g_edge; static volatile int g_reqtog;
+static u32 g_vu[32], g_tg, g_tour = 8;     /* dernier tour ou chaque touche a ete vue tenue ; dernier tour ou L1 + Droite a servi */
 static void menu_input(void)
 {
-    u32 ed = __atomic_exchange_n(&g_edge, 0, __ATOMIC_ACQ_REL), b = S.btn;
+    u32 ed = __atomic_exchange_n(&g_edge, 0, __ATOMIC_ACQ_REL), b = S.btn; g_tour++;
+    /* ceinture : 1 appui = 1 action. une touche vue au tour precedent est encore tenue, meme si la manette semble l'avoir lachee entre deux lectures (26/12 : menu x10) */
+    { u32 v = ed | b, neuf = 0; for (int i = 0; i < 32; i++) if (v >> i & 1) { if (g_tour - g_vu[i] > 1) neuf |= 1u << i; g_vu[i] = g_tour; } ed &= neuf; b = v; g_nprev |= v & ~neuf; }
     if (__atomic_exchange_n(&g_reqtog, 0, __ATOMIC_ACQ_REL)) {
+        if (g_tg && g_tour - g_tg < 3) { g_tg = g_tour; return; } g_tg = g_tour;
         S.open ^= 1; snd(3); ed = 0; g_nprev = b;
         if (S.open) { if (!g_st[0].pg) { g_st[0].pg = CATPAGE[g_cat]; } page_enter(g_st[g_sp].pg, g_st[g_sp].arg); lvl_fix(&g_st[g_sp], 1); }
         return;
@@ -247,16 +251,20 @@ __attribute__((used)) int ch_pad(int h, void *data)
 {
     int rc = S.real_pad ? S.real_pad(h, data) : -1;
     if (rc || !data) return rc;
-    u8 *d = data; u32 b = *(volatile u32 *)data; static u32 prev, eat;
+    u8 *d = data; u32 b = *(volatile u32 *)data; static struct { int h; u32 prev, eat; } pd[4]; static int np, act = -1;
     if (b & 0x80000000u) return rc;                      /* intercepte par le systeme */
-    u32 pr = b & ~prev; prev = b;
+    /* une memoire par manette : avec 2 profils ouverts le jeu lit 2 manettes a chaque image, et une seule memoire faisait un nouvel appui a chaque image */
+    int i = 0; while (i < np && pd[i].h != h) i++; if (i == np) { if (np < 4) np++; else i = 3; pd[i].h = h; pd[i].prev = pd[i].eat = 0; }
+    u32 pr = b & ~pd[i].prev, eat = pd[i].eat; pd[i].prev = b;
+    if (act != i && (pr || act < 0)) act = i;            /* le menu suit la derniere manette ou on a appuye */
+    if (act != i) { eat &= b; pd[i].eat = eat; if (eat) *(volatile u32 *)data = b & ~eat; return rc; }
     S.lx = d[4]; S.ly = d[5]; S.rx = d[6]; S.ry = d[7]; S.l2 = d[8]; S.r2 = d[9]; S.btn = b;
     if ((b & 0x420) == 0x420 && (pr & 0x420)) { g_reqtog = 1; eat |= 0x420; }
     else if (S.open) __atomic_or_fetch(&g_edge, pr, __ATOMIC_ACQ_REL);
     /* menu ouvert : croix directionnelle, L1/R1, croix, rond, carre pour le menu ; sticks, L2/R2, triangle restent au jeu */
     if (S.open) eat |= b & 0xecf0u;
     int tp = tl_seul > 0; if (tp) { tl_seul--; eat |= b & 0x700u; }      /* Toile active : L1, L2, R2 sont a elle, le jeu ne vise pas, ne tire pas, n'ouvre pas la roue */
-    eat &= b;                                            /* apres fermeture : touches cachees jusqu'au relachement */
+    eat &= b; pd[i].eat = eat;                           /* apres fermeture : touches cachees jusqu'au relachement */
     if (tp || eat & 0x100u) d[8] = 0; if (tp || eat & 0x200u) d[9] = 0;
     if (S.open || eat) *(volatile u32 *)data = b & ~(eat | (S.open ? 0xecf0u : 0));
     return rc;

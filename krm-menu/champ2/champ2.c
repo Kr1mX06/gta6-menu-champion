@@ -22,7 +22,7 @@ static const char *gtext(u32 h) { static u64 t[32] __attribute__((aligned(32)));
 
 enum { PG_FAVS = PG_FAV, PG_SELF, PG_WANT, PG_VEH, PG_WEAP, PG_TP, PG_WORLD, PG_LOOK, PG_LEO, PG_SHOP, PG_SET,
        PG_MOVE, PG_BODY, PG_STAT, PG_FF, PG_VSPAWN, PG_VDRIVE, PG_VLOOK, PG_VPAINT, PG_VHAND, PG_VBREAK, PG_WBUL, PG_WX, PG_TIME, PG_WATER, PG_FXP, PG_STREET, PG_CHAOS, PG_SCENE, PG_GUARD, PG_POW, PG_MONEY, PG_HELP, PG_ZOMB, PG_HUNG, PG_CRED, PG_ECHO, PG_ESP, PG_TEST, PG_TICO, PG_TTEX, PG_VREAL,
-       PG_DYN, PG_VCLS = PG_DYN, PG_VLIST, PG_WCLS, PG_WLIST, PG_PCLS, PG_PLIST, PG_SCLS, PG_MCLS, PG_MLIST, PG_OUTF, PG_CUST, PG_FXL, PG_WDG, PG_WDC, PG_WDS, PG_WDL, PG_WDV, PG_BS, PG_PV, PG_EMO, PG_HOMES, PG_HOME, PG_LUA, PG_TSND, PG_TFNT, PG_N };
+       PG_DYN, PG_VCLS = PG_DYN, PG_VLIST, PG_WCLS, PG_WLIST, PG_PCLS, PG_PLIST, PG_SCLS, PG_MCLS, PG_MLIST, PG_OUTF, PG_CUST, PG_FXL, PG_WDG, PG_WDC, PG_WDS, PG_WDL, PG_WDV, PG_BS, PG_PV, PG_SAPE, PG_EMO, PG_HOMES, PG_HOME, PG_LUA, PG_TSND, PG_TFNT, PG_N };
 static void a_sea(int v) { c_flood = v; good(v ? "La mer se vide" : "Mer normale"); }
 #ifdef KRM_LUA                      /* plugins Lua : version suivante (chargeur avec lua/krm_lua.c) */
 #define LUA_TICK lua_tick();
@@ -65,7 +65,7 @@ static const mi I_WANT[] = {
     SEC("POLICE"), TG("La police t'ignore", f_wpol, "Elle ne réagit plus à toi."), TG("Crimes sans étoiles", f_wcrime, "Tes crimes ne comptent plus."), LI("Difficulté", c_wdiff, O_DIFF, "Force de la police.") };
 #include "ch_vraies.h"
 static const mi I_VEH[] = {
-    PG("Vraies voitures", PG_VREAL, "9 vrais modèles : BMW, Porsche, Ferrari..."), PG("Faire apparaître", PG_VSPAWN, "Les 327 véhicules du jeu."), PG("Conduite", PG_VDRIVE, "Nitro, saut, voiture volante, drift."), PG("Peinture", PG_VPAINT, "Couleurs, finitions, arc-en-ciel."), PG("Personnaliser", PG_CUST, "Toutes les pièces de ton véhicule."), PG("Maniabilité", PG_VHAND, "Moteur, freins, adhérence, hauteur."), PG("Look et sons", PG_VLOOK, "Phares, portes, sirène, saleté."),
+    PG("Vraies voitures", PG_VREAL, "11 vrais modèles : BMW, Porsche, Ferrari..."), PG("Faire apparaître", PG_VSPAWN, "Les 327 véhicules du jeu."), PG("Conduite", PG_VDRIVE, "Nitro, saut, voiture volante, drift."), PG("Peinture", PG_VPAINT, "Couleurs, finitions, arc-en-ciel."), PG("Personnaliser", PG_CUST, "Toutes les pièces de ton véhicule."), PG("Maniabilité", PG_VHAND, "Moteur, freins, adhérence, hauteur."), PG("Look et sons", PG_VLOOK, "Phares, portes, sirène, saleté."),
     SEC("RÉPARER"), AC("Comme neuf", a_vfix, 1, "Moteur, carrosserie, pneus."), AC("Réparer le moteur", a_vfix, 0, ""), AC("Plein d'essence et batterie", a_vfuel, 0, ""), AC("Remettre droit", a_vup, 0, ""), AC("Laver", a_vwash, 0, ""),
     SEC("PROTECTION"), TG("Véhicule invincible", f_vgod, ""), TG("Pneus increvables", f_vtyre, ""), TG("Sans traceur (police)", f_vtrk, "Enlève le traceur des véhicules volés."), TG("Portes verrouillées", f_vlock, "Personne ne monte."), TG("Redresser tout seul", f_vflip, "Si tu finis sur le toit."), TG("Ouvrir les voitures fermées", f_vsteal, "Déverrouille celles qui t'entourent."),
     SEC("REMORQUES"), AC("Accrocher la remorque", a_tow, 1, "La plus proche, à 30 m au maximum. Gare-toi devant."), AC("Décrocher", a_tow, 0, ""), PGA("Faire apparaître une remorque", PG_VLIST, 22, "28 remorques. Coupe d'abord « Remplacer le précédent »."),
@@ -100,7 +100,7 @@ static const mi I_FXP[] = { AC("Image normale", a_fxoff, 0, "Retire l'effet."), 
 static const mi I_STREET[] = { SEC("FOULE"), SL("Circulation (%)", c_dens, 0, 100, 10, "100 = normal."), SL("Passants (%)", c_pdens, 0, 100, 10, "100 = normal."), AC("Remplir les rues", a_fill, 0, ""), TG("Ville fantôme", f_ghost, "Plus personne."), TG("Circulation figée", f_tfreezeveh, ""), TG("Panne générale", f_emp, "Coupe les moteurs autour de toi."), AC("Nettoyer la zone", a_clear, 0, "60 m autour de toi."), TG("Arrêt du temps", f_tstop, "Tout se fige, sauf toi.") };
 static const mi I_CHAOS[] = { SEC("PASSANTS"), LI("Chaos", c_chaos, O_CHAOS, "Émeute : entre eux. Agressif : contre toi. Purge : les deux."), AC("Armer tout le monde", a_armn, 0, "60 m autour de toi."), SEC("CIEL"), AC("Foudre où tu vises", a_bolt, 0, ""), TG("Orage électrique", f_storm, ""), TG("Pluie de météores", f_meteor, ""), AC("Frappe aérienne", a_strike, 0, "Là où tu vises."), AC("Méga explosion", a_nuke, 0, "Vise loin, très loin."),
     SEC("GRAVITÉ"), TG("Trou noir", f_hole, "Aspire voitures et passants devant toi."), TG("Sans gravité", f_nograv, "Tout flotte autour de toi."), TG("Voitures qui rebondissent", f_bounce, ""), TG("Tremblement de terre", f_quake, ""), AC("Tout envoyer en l'air", a_launch, 0, ""), AC("Exploser les voitures", a_blowall, 0, "14 au maximum, 90 m autour."), SEC("FÊTE"), TG("Lumières de boîte", f_disco, "Des lampes tournent autour de toi.") };
-static const mi I_LOOK[] = { SEC("PERSONNAGE"), PG("Changer de personnage", PG_MCLS, "1 664 modèles, animaux compris."), AC("Redevenir mon perso", a_hero, 0, "Jason ou Lucia, comme avant."), SEC("TENUE"), PG("Tenues", PG_OUTF, "Toutes les tenues de ce modèle."), AC("Tenue au hasard", a_ofrand, 0, ""), SEC("PIÈCE PAR PIÈCE"), PG("Garde-robe", PG_WDG, "Vêtements, coiffure, maquillage, bijoux, tatouages : tout le jeu."), PG("Façons de porter", PG_WDV, "Capuche mise ou baissée, chemise rentrée ou sortie..."), PG("Forme du corps", PG_BS, "Morphologie, muscles, poids.") };
+static const mi I_LOOK[] = { SEC("VRAIES SAPES"), PG("Vraies sapes", PG_SAPE, "Survêts fermés complets, prêts à mettre."), SEC("PERSONNAGE"), PG("Changer de personnage", PG_MCLS, "1 664 modèles, animaux compris."), AC("Redevenir mon perso", a_hero, 0, "Jason ou Lucia, comme avant."), SEC("TENUE"), PG("Tenues", PG_OUTF, "Toutes les tenues de ce modèle."), AC("Tenue au hasard", a_ofrand, 0, ""), SEC("PIÈCE PAR PIÈCE"), PG("Garde-robe", PG_WDG, "Vêtements, coiffure, maquillage, bijoux, tatouages : tout le jeu."), PG("Façons de porter", PG_WDV, "Capuche mise ou baissée, chemise rentrée ou sortie..."), PG("Forme du corps", PG_BS, "Morphologie, muscles, poids.") };
 static const mi I_LEO[] = { SEC("À ESSAYER"), PG("Zombies", PG_ZOMB, "Ils arrivent de partout."), PG("Faim et soif", PG_HUNG, "Avec tes jauges à l'écran."), LUA_ROW AC("Accrocher la remorque", a_tow, 1, "La plus proche, à 30 m au maximum."), AC("Décrocher", a_tow, 0, ""), AC("Poser l'arme au sol", a_wput, 0, "Celle que tu tiens."), SEC("TOUT LE RESTE"), PG("Gardes, ennemis, animaux", PG_GUARD, "Fais venir qui tu veux."), PG("Sauts, dash, vol plané", PG_MOVE, ""), PG("Conduite folle", PG_VDRIVE, "Drift, figures, pilote auto."), PG("Balles spéciales", PG_WBUL, ""), PG("Rues", PG_STREET, "Densité, arrêt du temps."), PG("Chaos", PG_CHAOS, "Météores, trou noir, séisme."), SEC("VÉHICULE") };
 #ifdef KRM_HSUI          /* page a photos, coupee depuis la version 11 (plantages) */
 static void a_hsui(int a) { if (!S.ui_open) { bad("Pas disponible"); return; } S.open = 0; S.ui_open(a); }
@@ -189,13 +189,108 @@ static int wd_range(int arg, int *f)
     if (!k) return n > WD_PG ? -((n + WD_PG - 1) / WD_PG) : n;
     k = (k - 1) * WD_PG; if (k >= n) return 0; *f += k; return n - k > WD_PG ? WD_PG : n - k;
 }
+/* vraies sapes. pieces : { piece, variante (0 = normale), nom }. tenues : pieces mises d'un coup (une par categorie ; numero repete = rien de plus). Ajouter une ligne suffit */
+static const struct { u32 h, v; const char *n; } D_SAPE[] = {
+    { 0xc7192c60u, 0x668eb5c3u, "Veste survêt zippée, marine" }, { 0xf2038834u, 0, "Bas de survêt marine" },
+    { 0xcb5314acu, 0x9ed83011u, "Pull à capuche blanc" }, { 0xe25e5d92u, 0, "Bas de survêt blanc" },
+    { 0xe274bce6u, 0, "Requins TN" }, { 0xb825f7b9u, 0x1465a09bu, "Casquette Tn à l'envers" }, { 0x40950ac3u, 0, "Short de survêt marine" },
+    { 0xf808ca61u, 0, "Requins TN à scratchs" }, { 0x50f04c46u, 0x1465a09bu, "Casquette noire et blanche à l'envers" },
+    { 0xce72ae4bu, 0x5c65b9f9u, "Débardeur marine rentré" }, { 0x1cd3f55fu, 0, "Chaussettes Nike blanches" } };
+static const struct { const char *n; u8 p[6]; } D_TENUE[] = { { "Survêt marine, complet", { 0, 1, 4, 5, 9, 10 } }, { "Marine en short, chaussettes hautes", { 0, 6, 4, 5, 9, 10 } }, { "Blanc à capuche, complet", { 2, 3, 7, 5, 10, 10 } } };
+#define NTEN ((int)NEL(D_TENUE))
+/* hauts retires quand une tenue fermee est mise : t-shirts, base, debardeurs, chemises, sweats, capuches, vestes, manteaux, gilets, costumes, corps entier ; puis pantalons et shorts, chaussures et bottes, qui ne se remplacent pas entre eux */
+static const u32 D_HAUT[] = { 0xb7174333u, 0x34596ce1u, 0x3f50f104u, 0x1b3e549cu, 0x690ffee0u, 0x70d4be6au, 0xb82d0dbau, 0xe06d30ceu, 0x485ee834u, 0xac641c9au, 0x596dbab8u, 0xac82ad6bu, 0x1d4c528au, 0x917311a8u, 0xd7c6baddu, 0x777ec6efu };
+static u32 sp_cat(u32 h) { u8 *d = wd_def(h); return d ? *(u32 *)(d + 0x18) : 0; }
+/* 1 = h est un haut a retirer pour la tenue t */
+static int sp_trop(int t, u32 h)
+{
+    u32 c = sp_cat(h); int k = 0; for (; k < NEL(D_HAUT); k++) if (D_HAUT[k] == c) break; if (!c || k == NEL(D_HAUT)) return 0;
+    for (k = 0; k < 6; k++) if (sp_cat(D_SAPE[D_TENUE[t].p[k]].h) == c) return 0;     /* meme categorie : la pose le remplace deja */
+    return 1;
+}
+/* pieces peintes en vraies couleurs (26/12) : comme les requins F808CA61, la fiche dit « sans teinte » (palette fcef23e3) et donne sa propre image.
+ * Image prise a une piece que personne ne porte, repeinte dans ttdb_peds_2_3. Rien n'est ecrit si la fiche n'est pas exactement celle attendue. */
+#define SP_NU 0xfcef23e3u
+#define NPE 5
+#define ST13 { 0x44e21c90u, 0x209251c0u, 0x1e2f0834u, 0x6fa34840u, 0x79235e4au, 0xc90f7944u, 0xb8ccc339u, 0x808aafb5u, 0x3d26f8c9u, 0x50b5fafeu, 0xe2739e7bu, 0xc895831du, 0xb93ce448u }
+static const struct { u32 h, par, lay; u64 img; u32 st[13]; int n; u32 th, tv; } D_PEINT[NPE] = {      /* th : piece mise un instant a la place, pour que le jeu recharge */
+    { 0xc7192c60u, 0xea96a76du, 0, 0, { 0 }, 0, 0xc7192c60u, 1 },
+    { 0xf2038834u, 0x555a7174u, 0x90627b3bu, 0x43c1bfcbeefc5ec2ull, { 0x44e21c90u, 0xdaff4881u }, 2, 0xe25e5d92u, 0x44e21c90u },
+    { 0xb825f7b9u, 0x269b67a5u, 0x673c98d4u, 0x092bda94d92cd58eull, { 0x44e21c90u, 0x1465a09bu, 0xe8cddf6bu }, 3, 0x50f04c46u, 0x1465a09bu },
+    { 0xe274bce6u, 0x7666c046u, 0x59b2763bu, 0x42174d3092c4e66eull, ST13, 13, 0xf808ca61u, 0x44e21c90u },
+    { 0x1cd3f55fu, 0x73a5cda2u, 0x3479a1cdu, 0xdbe25ba1fbc3651aull, { 0x44e21c90u, 0x209251c0u, 0x79235e4au, 0x808aafb5u, 0x6fa34840u, 0xb8ccc339u, 0x50b5fafeu, 0xc895831du }, 8, 0x1cd3f55fu, 1 } };
+#define SP_TOUT ((1 << NPE) - 1)
+static u8 sp_st[26][0xb8] __attribute__((aligned(16))); static int sp_ok, sp_suite, sp_remis, sp_fin, sp_bas;
+/* preuve dans le journal du chargeur, par le meme canal que les actions du menu : « menu : page P arg A ligne L ». page 200 + piece : bits vus ; 210 + piece : etat final relu ; 218 chaussettes et requins ; 219 matiere du bas */
+static u32 sp_dq[24]; static int sp_dn, sp_dw;
+static void sp_dit(int pg, u32 a, u32 l) { if (sp_dn < NEL(sp_dq)) sp_dq[sp_dn++] = (u32)(pg & 255) << 16 | (a & 255) << 8 | (l & 255); }
+/* matiere du bas : sans autocollant il sortait brillant comme du cuir (retour du 26/12). reglages a essayer en direct */
+static int sp_mat; static const char *const O_MAT[4] = { "Matière du bas : comme la veste", "Matière du bas : survêt mat 1", "Matière du bas : survêt mat 2", "Matière du bas : brillante" };
+static u64 sp_mveste(u8 *v) { u8 *q = v ? *(u8 **)(v + 0x10) : 0; u32 n = v ? *(u32 *)(v + 0xc) : 0; for (u32 i = 0; q && i < n && i < 32; i++, q += 0xb8) if (*(u32 *)q == 0x668eb5c3u) return *(u64 *)(q + 0x20); return 0; }     /* tissu mat de la veste fermee */
+static void sp_matiere(int m)
+{
+    u8 *d = wd_def(0xf2038834u), *v = wd_def(0xea96a76du); if (!d || !v || *(u32 *)(d + 0xc) != 2 || *(u8 **)(d + 0x10) != sp_st[0]) return; sp_mat = m;
+    u64 D = sp_mveste(v);
+    for (int i = 0; i < 2; i++) *(u64 *)(sp_st[i] + 0x20) = m == 0 ? D : 0;       /* 0x20 = matiere : celle de la veste fermee, sinon heritee */
+    u32 lay = m == 1 ? 0x6f1706ccu : m == 2 ? 0x970beb96u : 0;                      /* 6f1706cc : survet peint du jeu 3A96E69F ; 970beb96 : meme modele de bas, 005 005 */
+    d[0x20] = d[0x21] = d[0x22] = m == 1 ? 0xff : m == 2 ? 0x7a : 0; *(u32 *)(d + 0x24) = lay; *(u32 *)(d + 0x1c) = lay ? 0 : SP_NU; sp_dit(219, (u32)m, D != 0);
+}
+static void sp_peint(void)
+{
+    static int essais; essais++;
+    for (int i = 0, k = 0; i < NPE; k += D_PEINT[i].n, i++) {
+        if (sp_ok >> i & 1) continue; u8 *d = wd_def(D_PEINT[i].h); u32 b = 0;
+        if (d) b = 1 | (*(u32 *)d == D_PEINT[i].h) << 1 | (*(u32 *)(d + 4) == D_PEINT[i].par) << 2 | (*(u32 *)(d + 0x1c) == 0) << 3 | (*(u32 *)(d + 0x24) == D_PEINT[i].lay) << 4 | (*(u32 *)(d + 0xc) == 0) << 5 | (*(u8 **)(d + 0x10) == 0) << 6;
+        if ((b & 0x37) != 0x37) { if (essais == 8) sp_dit(200 + i, b, d ? *(u32 *)(d + 0xc) : 255); continue; }       /* palette : pas exigee (casquette : differente en jeu, vu le 26/12 23h31), elle est remplacee ; pointeur vide : pas exige nul, le jeu ne regarde que le nombre */
+        for (int j = 0; j < D_PEINT[i].n; j++) { u8 *q = sp_st[k + j]; memset(q, 0, 0xb8); *(u32 *)q = D_PEINT[i].st[j]; *(u64 *)(q + 0x10) = D_PEINT[i].img; if (i == 2 || i == 4) *(u64 *)(q + 0x20) = sp_mveste(wd_def(0xea96a76du)); /* casquette, chaussettes : tissu mat aussi */ for (int z = 0; z < 5; z++) *(u32 *)(q + (int[]){ 0x28, 0x58, 0x70, 0x88, 0xa0 }[z]) = 1; }
+        if (D_PEINT[i].n) { *(u8 **)(d + 0x10) = sp_st[k]; *(u32 *)(d + 8) = (u32)D_PEINT[i].n; __asm__ volatile("" ::: "memory"); *(u32 *)(d + 0xc) = (u32)D_PEINT[i].n; }
+        d[0x20] = d[0x21] = d[0x22] = 0; *(u32 *)(d + 0x24) = 0; *(u32 *)(d + 0x1c) = SP_NU; sp_ok |= 1 << i; sp_dit(200 + i, b, 100); if (i == 1) sp_matiere(sp_mat);
+    }
+}
+/* relit fiches et pieces portees : bit 0 fiche sans teinte, 1 sans autocollant, 2 nombre d'etats, 3 image, 4 piece portee */
+static void sp_preuve(void)
+{
+    wd_worn();
+    for (int i = 0; i < NPE; i++) { u8 *d = wd_def(D_PEINT[i].h); u32 b = 0; if (d) { b = (*(u32 *)(d + 0x1c) == SP_NU || (i == 1 && (sp_mat == 1 || sp_mat == 2))) | (*(u32 *)(d + 0x24) != D_PEINT[i].lay || !D_PEINT[i].lay) << 1 | (*(u32 *)(d + 0xc) == (u32)D_PEINT[i].n) << 2; u8 *q = *(u8 **)(d + 0x10); b |= (!D_PEINT[i].n || (b & 4 && q && *(u64 *)(q + 0x10) == D_PEINT[i].img)) << 3; } sp_dit(210 + i, b | wd_has(D_PEINT[i].h) << 4, (u32)sp_ok); }
+    u32 v = 0; for (int i = 0; i < wn_n; i++) if (wn_i[i][0] == 0x1cd3f55fu) v |= 1 | (wn_i[i][1] == 0x44e21c90u) << 1; else if (wn_i[i][0] == 0xe274bce6u) v |= 4 | (wn_i[i][1] == 0x44e21c90u) << 3; sp_dit(218, v, (u32)wn_n);     /* chaussettes portees, variante normale ; requins portes, variante normale */
+}
+static int sp_full(int t) { for (int k = 0; k < 6; k++) if (!wd_has(D_SAPE[D_TENUE[t].p[k]].h)) return 0; return 1; }
+static void sp_do(int i)
+{
+    static int der = -1; static u64 dt;
+    if (wq_n || wj.st || wd_dirty) { say("Attends, ça se met..."); return; }     /* « Porté » pas encore a jour : un clic de plus enleverait la piece (pieds nus du 26/12) */
+    if (i == NTEN + (int)NEL(D_SAPE)) { sp_matiere((sp_mat + 1) % 4); say(O_MAT[sp_mat]); if (wd_has(0xf2038834u)) { der = -1; wd_put(0xe25e5d92u, 0x44e21c90u); sp_bas = 1; } return; }
+    if (i >= NTEN) {
+        i -= NTEN; u32 h = D_SAPE[i].h; if (!wd_has(h)) { der = -1; wd_put(h, D_SAPE[i].v); return; }
+        if (der == i && g_now - dt < 3000000) { der = -1; wd_put(h, 1); return; }
+        der = i; dt = g_now; say("Déjà mise. Encore croix pour l'enlever"); return;
+    }
+    der = -1;
+    if (i < 2 && !sp_remis) {                        /* tenue peinte deja sur lui avant que les fiches soient pretes : la quitter un instant, sinon le jeu garde les anciennes images */
+        sp_remis = 1; int v = 0; for (int k = 0; k < NPE; k++) if (sp_ok >> k & 1 && wd_has(D_PEINT[k].h)) { wd_put(D_PEINT[k].th, D_PEINT[k].tv); v = 1; }
+        if (v) { sp_suite = i + 1; return; }
+    }
+    int q = 0; for (int k = 0; k < 6; k++) { int j = D_TENUE[i].p[k]; if (!wd_has(D_SAPE[j].h)) { wd_put(D_SAPE[j].h, D_SAPE[j].v); q++; } }
+    for (int k = 0; k < wn_n; k++) if (sp_trop(i, wn_i[k][0])) { wd_put(wn_i[k][0], 1); q++; }       /* apres : le torse n'est jamais nu entre deux */
+    if (i < 2) sp_fin = 1; if (!q) good("Tenue déjà mise");
+}
+static void sp_tick(void)
+{
+    static int att, vu; if (sp_ok != SP_TOUT && EVERY(30)) sp_peint();
+    static u64 ds; if (sp_dw < sp_dn && g_now - ds > 400000) { ds = g_now; static u32 na_; S.act = ++na_ << 24 | sp_dq[sp_dw++]; if (sp_dw == sp_dn) sp_dw = sp_dn = 0; }
+    /* fin de tenue : chaussettes remises en dernier (absentes a l'ecran le 26/12 au soir), puis preuve */
+    if (sp_fin && !sp_suite && !wq_n && !wj.st && !wd_dirty) { if (sp_fin == 1) { sp_fin = 2; if (wd_has(0x1cd3f55fu)) wd_put(0x1cd3f55fu, 1); } else if (sp_fin == 2) { sp_fin = 3; wd_put(0x1cd3f55fu, 0x44e21c90u); } else { sp_fin = 0; sp_preuve(); } }
+    if (sp_bas && !wq_n && !wj.st && !wd_dirty) { sp_bas = 0; wd_put(0xf2038834u, 0x44e21c90u); }
+    if (sp_suite && !wq_n && !wj.st && !wd_dirty) { int i = sp_suite - 1; sp_suite = 0; sp_do(i); }
+    if (sp_ok && !vu && ++att > 300 && !wq_n && !wj.st && !wd_dirty && !of_st && !pm.st) { vu = 1; wd_worn(); if (wd_has(0xc7192c60u)) sp_do(wd_has(0x40950ac3u)); }     /* partie reprise avec la tenue : remise toute seule, une fois */
+}
 static int dyn_n(int pg, int arg)
 {
     if (pg < PG_DYN) return -1; if (pg == PG_LUA) return lua_rows();
     switch (pg) {
     case PG_VCLS: return NEL(D_VEHC); case PG_VLIST: return D_VEHC[arg].n; case PG_WCLS: return NEL(D_WEAPC); case PG_WLIST: return D_WEAPC[arg].n; case PG_PCLS: return NEL(D_PLACEC); case PG_SCLS: return NEL(D_SECC); case PG_PLIST: return arg < 100 ? D_PLACEC[arg].n : D_SECC[arg - 100].n;
     case PG_MCLS: return arg == 2 ? 7 : NEL(D_MODELC); case PG_MLIST: return D_MODELC[arg & 255].n; case PG_OUTF: return of_n ? of_n : 1; case PG_CUST: return vc_nr ? vc_nr + 1 : 1; case PG_FXL: return D_FXR[arg][1];
-    case PG_WDG: return NEL(D_WGRP); case PG_WDC: return D_WGRP[arg][2]; case PG_WDS: return wl_cat == arg ? 3 : 1; case PG_WDV: return wv_n ? wv_n : 1; case PG_BS: return bs_nr ? bs_nr : 1; case PG_PV: return pv_n ? pv_n : 1;
+    case PG_WDG: return NEL(D_WGRP); case PG_WDC: return D_WGRP[arg][2]; case PG_WDS: return wl_cat == arg ? 3 : 1; case PG_WDV: return wv_n ? wv_n : 1; case PG_BS: return bs_nr ? bs_nr : 1; case PG_PV: return pv_n ? pv_n : 1; case PG_SAPE: return NEL(D_SAPE) + NTEN + 1;
     case PG_WDL: { int f, k = wd_range(arg, &f); return k < 0 ? -k : k ? k : 1; }
     case PG_TSND: return NEL(D_TSND); case PG_TFNT: return NEL(D_TFNT) - 1;
     case PG_EMO: return S.em_n > 0 ? S.em_n + 1 : 1; case PG_HOMES: return S.hs_n > 0 ? S.hs_n : 1; case PG_HOME: return 4;
@@ -232,6 +327,7 @@ static void dyn_row(int pg, int arg, int i, row *r, char *b)
         if (S.hs_n <= 0) { r->l = "Pas disponible"; return; } int p = 0, own = 0; const char *n = fr_name(S.hs_get(pg == PG_HOMES ? i : arg, &p, &own));
         if (pg == PG_HOMES) { r->t = KI_PAGE; r->l = n; r->page = PG_HOME; r->arg = i; if (own) r->hint = "À toi"; else { money_str(b, 40, p); r->hint = b; } return; }
         if (!i) { r->l = "Acheter"; if (own) r->hint = "Déjà à toi"; else { money_str(b, 40, p); r->hint = b; } } else if (i == 1) { r->l = "Y aller"; if (!own) r->hint = "Visiter"; } else if (i == 3) { r->l = "Dormir ici"; r->hint = own ? "8 heures, vie pleine, sauvegarde" : ""; } else { r->l = "Vendre"; r->hint = own ? "Sans remboursement" : ""; } return; }
+    case PG_SAPE: if (i == NTEN + (int)NEL(D_SAPE)) { r->l = O_MAT[sp_mat]; return; } r->l = i < NTEN ? D_TENUE[i].n : D_SAPE[i - NTEN].n; if (i < NTEN ? sp_full(i) : wd_has(D_SAPE[i - NTEN].h)) r->hint = "Porté"; return;
     case PG_PV: if (!pv_n) { r->l = "Aucun véhicule perso sur la carte"; return; } if (pv[i].veh >= 0 && D_VEH[pv[i].veh].t) scpy(b, 40, DT(D_VEH[pv[i].veh].t)); else { scpy(b, 40, pv[i].spr == 0x525cc367u ? "Moto " : "Véhicule "); snum(b, 40, i + 1); } snum(b + 42, 30, (i64)dist(pv[i].p, MP)); scat(b + 42, 30, " m"); r->hint = b + 42; return;
     }
 }
@@ -256,20 +352,20 @@ static void w_do(int pg, int arg, int i, int dir)
 {
     if (pg == PG_BS && bs_nr) { bs_do(i, dir); return; }
     if (pg == PG_WDV && wv_n) { __typeof__(wv[0]) *w = &wv[i]; w->cur = (u8)((w->cur + (dir ? dir : 1) + w->n) % w->n); snd(5); wd_put(w->h, w->v[w->cur]); return; }
-    if (dir) return; int f;
+    if (dir) return; int f; if (pg == PG_SAPE) { snd(5); sp_do(i); return; }
     if (pg == PG_WDL && wd_range(arg, &f) > 0) { snd(5); wd_put((u32)wl[f + i], 0); } else if (pg == PG_PV && pv_n) a_pv(i); else page_enter(pg, arg);
 }
 static void trace_(void) { u32 n = 0; for (int i = 0; i < EC_N; i++) if (ec[i].st >= 3) n++; S.trace = (pm.st ? (u32)(pm.mode + 1) & 255 : 0) << 24 | (u32)zb_n << 16 | (u32)gd_n << 8 | n << 4 | (ec_cur >= 0 ? (u32)ec[ec_cur].st : 0); }
 static const char *dyn_help(int pg, int arg)
 {
     if (pg == PG_LUA) return lua_help(g_st[g_sp].sel);
-    switch (pg) { case PG_TSND: return "Croix pour écouter."; case PG_TFNT: return "Croix : le jeu écrit un texte d'aide avec cette police."; case PG_EMO: return "Croix pour danser. Ferme le menu pour mieux voir, rond pour arrêter."; case PG_HOMES: return "Croix pour voir la maison, l'acheter ou y aller."; case PG_HOME: return "Tu peux y aller avant de l'acheter. Vendre : deux fois croix."; case PG_VLIST: return "Croix pour le faire apparaître. Carré pour le garder en favori."; case PG_WLIST: return "Croix pour l'avoir en main, munitions pleines."; case PG_PLIST: return "Croix pour y aller, avec ton véhicule si tu conduis."; case PG_MLIST: return arg >> 8 == 1 ? "Croix pour choisir l'apparence des gardes." : arg >> 8 ? "Croix pour le faire venir." : "Croix pour devenir ce personnage."; case PG_CUST: return "Gauche/droite pour changer la pièce. 0 = d'origine."; case PG_OUTF: return "Croix pour la mettre."; case PG_WDL: return "Croix pour mettre la pièce, encore croix pour l'enlever."; case PG_WDV: return "Gauche/droite pour changer la façon de porter."; case PG_BS: return "Gauche/droite pour régler. Le perso change tout de suite."; case PG_PV: return "Croix pour y aller et monter dedans (place : Téléport)."; case PG_FXL: return "Croix pour appliquer. « Image normale » pour enlever."; }
+    switch (pg) { case PG_TSND: return "Croix pour écouter."; case PG_TFNT: return "Croix : le jeu écrit un texte d'aide avec cette police."; case PG_EMO: return "Croix pour danser. Ferme le menu pour mieux voir, rond pour arrêter."; case PG_HOMES: return "Croix pour voir la maison, l'acheter ou y aller."; case PG_HOME: return "Tu peux y aller avant de l'acheter. Vendre : deux fois croix."; case PG_VLIST: return "Croix pour le faire apparaître. Carré pour le garder en favori."; case PG_WLIST: return "Croix pour l'avoir en main, munitions pleines."; case PG_PLIST: return "Croix pour y aller, avec ton véhicule si tu conduis."; case PG_MLIST: return arg >> 8 == 1 ? "Croix pour choisir l'apparence des gardes." : arg >> 8 ? "Croix pour le faire venir." : "Croix pour devenir ce personnage."; case PG_CUST: return "Gauche/droite pour changer la pièce. 0 = d'origine."; case PG_OUTF: return "Croix pour la mettre."; case PG_WDL: return "Croix pour mettre la pièce, encore croix pour l'enlever."; case PG_SAPE: return "Croix pour mettre. Sur une pièce portée : deux fois croix pour l'enlever."; case PG_WDV: return "Gauche/droite pour changer la façon de porter."; case PG_BS: return "Gauche/droite pour régler. Le perso change tout de suite."; case PG_PV: return "Croix pour y aller et monter dedans (place : Téléport)."; case PG_FXL: return "Croix pour appliquer. « Image normale » pour enlever."; }
     return "Croix pour ouvrir.";
 }
 static void page_enter(int pg, int arg)
 {
     if (!MEe) return;
-    if (pg == PG_WDS || pg == PG_WDL) { wd_scan(arg & 0xfff); wd_worn(); } else if (pg == PG_WDV) wv_scan(); else if (pg == PG_BS) bs_scan(); else if (pg == PG_PV) pv_scan();
+    if (pg == PG_SAPE) wd_worn(); else if (pg == PG_WDS || pg == PG_WDL) { wd_scan(arg & 0xfff); wd_worn(); } else if (pg == PG_WDV) wv_scan(); else if (pg == PG_BS) bs_scan(); else if (pg == PG_PV) pv_scan();
     if (pg == PG_TTEX) I_TTEX[2].mx = tex_pages(c_tdir);
     if (pg == PG_OUTF) of_scan(); else if (pg == PG_CUST) vc_scan(); else if (pg == PG_STAT) stats_read(); else if (pg == PG_VPAINT) { pt_scan(); I_VPAINT[2].mx = pt_nr > 1 ? pt_nr - 1 : 0; }
 }
@@ -301,7 +397,7 @@ __attribute__((used)) void ch_script(void *c)
     static int nf, ns, first = 1; if (first && S.nc_flag && S.nc_speed) { first = 0; nf = f_nc = *S.nc_flag; ns = c_ncs = *S.nc_speed; }
     menu_input();
     if (S.nc_flag) { if (f_nc != nf) *S.nc_flag = f_nc; nf = f_nc = *(volatile int *)S.nc_flag; } if (S.nc_speed) { if (c_ncs != ns) *S.nc_speed = c_ncs; ns = c_ncs = *(volatile int *)S.nc_speed; }
-    if (in) { self_tick(); tl_move(); tl_body(); hk_find(); tl_arme(); wanted_tick(); tp_tick(); spawn_tick(); veh_tick(); auto_max(); weap_tick(); money_tick(); rel_tick(); env_tick(); pm_tick(); of_tick(); wd_tick(); fps_tick(); fun_tick(); new_tick(); ec_tick(); ps_tick(); trace_(); LUA_TICK home_note(); sh_tick(PG_TICO, PG_TTEX); if (S.hs_warp) { int i = S.hs_warp - 1; S.hs_warp = 0; home_do(i, 2); } if (S.open && g_st[g_sp].pg == PG_PV && EVERY(40)) pv_scan(); }
+    if (in) { self_tick(); tl_move(); tl_body(); hk_find(); tl_arme(); wanted_tick(); tp_tick(); spawn_tick(); veh_tick(); auto_max(); weap_tick(); money_tick(); rel_tick(); env_tick(); pm_tick(); of_tick(); wd_tick(); sp_tick(); fps_tick(); fun_tick(); new_tick(); ec_tick(); ps_tick(); trace_(); LUA_TICK home_note(); sh_tick(PG_TICO, PG_TTEX); if (S.hs_warp) { int i = S.hs_warp - 1; S.hs_warp = 0; home_do(i, 2); } if (S.open && g_st[g_sp].pg == PG_PV && EVERY(40)) pv_scan(); }
     if (S.open) { g_status[0] = 0; int h = (int)G32(0xe0ec6e0ull) % 24, m = (int)G32(0xe0ec6e4ull) % 60; if (h < 10) scat(g_status, 24, "0"); snum(g_status, 24, h); scat(g_status, 24, ":"); if (m < 10) scat(g_status, 24, "0"); snum(g_status, 24, m); }
     if (in && dr_need(ix, t)) draw_pass(ix, t);
     static int wo; if (S.open || wo) view_build(); wo = (int)S.open;

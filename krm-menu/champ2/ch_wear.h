@@ -48,7 +48,7 @@ static void wd_worn(void)
 }
 static int wd_has(u32 h) { for (int i = 0; i < wn_n; i++) if (wn_i[i][0] == h) return 1; return 0; }
 /* pose : file de 8 demandes, une seule en cours */
-static struct { u32 h, v, cat; } wq[8]; static int wq_n;
+static struct { u32 h, v, cat; } wq[12]; static int wq_n;
 static struct { int st, t; u32 c; u8 *r; u64 a; u32 d; H p; int off; } wj; static int wd_dirty;
 static void wd_put(u32 h, u32 v)
 {
@@ -70,7 +70,8 @@ static void wd_tick(void)
     int okc = NB(0x6fb2990ull, ME, c), same_ = 0, rm = 0; u32 del[16];
     if (okc) {
         u32 n = *(u32 *)(r + 0x4c), *p = *(u32 **)(r + 0x50);
-        if (p && n && n < 256) for (u32 i = 0; i < n && rm < 16; i++) { u32 x = p[i * 2]; if (x == h && !v) same_ = 1; u8 *d = wd_def(x); if (d && *(u32 *)(d + 0x18) == cat) del[rm++] = x; }
+        if (p && n && n < 256) for (u32 i = 0; i < n && rm < 16; i++) { u32 x = p[i * 2]; if (x == h && v < 2) same_ = 1; u8 *d = wd_def(x); if (d && *(u32 *)(d + 0x18) == cat) del[rm++] = x; }
+        if (v == 1 && !same_) { NC(0x6faeea0ull, c); wd_dirty = 1; return; }     /* a enlever, mais deja partie (bottes et chaussures) : ne pas la remettre */
         if (same_) { u8 *q = GP(0xe95fc38ull); u32 k = G16(0xe95fc40ull); for (u32 i = 0; q && i < k; i++, q += 0x28) if (*(u32 *)q == cat) { if (q[0x20]) okc = 0; break; } if (!okc) { NC(0x6faeea0ull, c); bad("Cette pièce ne s'enlève pas"); return; } }
         for (int i = 0; i < rm; i++) okc = NB(0x6fb1940ull, c, (u64)del[i]);
         if (!same_) okc = NB(0x6faf1d0ull, c, (u64)(v ? v : 0x44e21c90u) << 32 | h);
