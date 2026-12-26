@@ -2,6 +2,7 @@
 -- @aide Sur une moto, Croix : décoller. R2 avance, L2 freine, stick : tourner et monter. Croix : turbo. R1 : missile. L2 près du sol : atterrir.
 --
 -- OPPRESSOR MK2, un plugin du menu CHAMPION, écrit pour Krimo. Une moto du jeu devient une moto volante.
+-- Version 5 : turbo illimité, tant que Croix reste appuyée.
 -- Version 4 : la rotation ne compte plus comme une téléportation (la caméra zoomait et dézoomait en boucle).
 -- Version 3 : vitesse envoyée après la rotation, qui la remettait à zéro (moto figée à 0 km/h).
 -- Version 2 : angles envoyés en radians ; la v1 les envoyait en degrés, la moto partait en vrille au premier virage.
@@ -16,8 +17,6 @@ local VIRE        = 95     -- degrés par seconde
 local CABRE       = 50     -- nez en haut ou en bas, degrés au plus
 local PENCHE      = 38     -- inclinaison dans les virages
 local MONTE       = 9      -- montée et descente sur place, m/s
-local TURBO_S     = 3      -- secondes de turbo
-local RECHARGE    = 4      -- secondes pour refaire le plein de turbo
 local CADENCE     = .45    -- secondes entre deux missiles
 local PORTEE      = 180    -- missile, mètres
 local ROQUETTE    = 0x5ddf8e20   -- lance-roquettes à tête chercheuse du jeu
@@ -32,7 +31,7 @@ for _, k in ipairs { 0x303fce14bf767611, 0x94a0ad092c470c9d, 0x736d06980a834213,
 local sin, cos, rad, max, min, abs = math.sin, math.cos, math.rad, math.max, math.min, math.abs
 local vole, occupe, moto = false, false, nil
 local cap, nez, roulis, vit, montee = 0, 0, 0, 0, 0
-local turbo, tir, grav, bute, depart = 1, -9, -9, 0, 0
+local tir, grav, bute, depart = -9, -9, 0, 0
 local voulu = {}                    -- derniers ordres de vitesse : la vitesse lue a un ou deux pas de retard
 local vraie = false                 -- vraie roquette du jeu, si le menu l'ouvre aux plugins
 for _, n in ipairs(native.list()) do if n == "SHOOT_SINGLE_BULLET_BETWEEN_COORDS" then vraie = true end end
@@ -90,13 +89,9 @@ on("tick", function(dt)
   dt = borne(dt, .01, .12)
   local libre = not menu.is_open()
   local sx, sy = pad.stick("left"); sx, sy = mort(sx), mort(sy)
-  local gaz, frein, veut = pad.trigger("R2"), pad.trigger("L2"), pad.down("CROSS") and time() - depart > .6
-  if not libre then sx, sy, gaz, frein, veut = 0, 0, 0, 0, false end
+  local gaz, frein, pousse = pad.trigger("R2"), pad.trigger("L2"), pad.down("CROSS") and time() - depart > .6
+  if not libre then sx, sy, gaz, frein, pousse = 0, 0, 0, 0, false end
   local h = player.height()
-
-  -- turbo
-  local pousse = veut and turbo > 0
-  turbo = borne(turbo + (pousse and -dt / TURBO_S or not veut and dt / RECHARGE or 0), 0, 1)
 
   -- choc : il avance bien moins vite que demandé depuis plusieurs pas
   local rx, ry, rz = player.velocity()
@@ -147,7 +142,6 @@ on("tick", function(dt)
     print(string.format("vol : demande %.0f km/h, vraie %.0f, hauteur %.1f, R2 %.1f", voulu[#voulu] * 3.6, r * 3.6, h, gaz))
   end
   hud.number("v", 1690, 880, 54, r * 3.6, "#FFFFFF", 3)
-  hud.bar("t", 1690, 948, 150, 10, turbo, "#FF7A1A")
   hud.bar("m", 1690, 966, 150, 6, (time() - tir) / CADENCE, "#4FC3FF")
 end)
 
