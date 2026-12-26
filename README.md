@@ -7,6 +7,7 @@ Menu solo de Krimo pour GTA VI sur PS5 (`PPSA38500` 01.002.001), avec ses versio
 | `krm-menu/` | GTA VI PS5 : menu (`champ2/`), moteur de dessin et fonctions (`rt/`), chargeur, plugins Lua (`lua/`), bancs d'essai (`test/`) |
 | `krm-ui/` | dessin du menu : verre, film d'en-tête, police, icônes |
 | `plugins/oppressor/` | Oppressor MK2 : une moto du jeu devient une moto volante (turbo, missiles) |
+| `tenue-jason/` | tenue blanche de Jason, en recherche |
 | `krm-fan/` | réglage du ventilateur pendant GTA VI |
 | `champion-gta6-pc/` | GTA VI PC : aperçu du menu, pas encore relié au jeu |
 | `champion-gta5-pc/` | GTA V PC, Script Hook V |

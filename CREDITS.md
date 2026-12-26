@@ -46,6 +46,7 @@ Le menu CHAMPION : l'idée, les choix, les réglages, les essais en jeu et les p
 
 | Auteur | Pour | Licence |
 |---|---|---|
+| ragetools, OpenRage contributors | [openrage](https://github.com/ragetools/openrage) : lecture des tenues du jeu (`tenue-jason/`) | MIT |
 | John Törnblom | [ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk) | GPL-3.0 |
 | Lua.org, PUC-Rio | Lua 5.4.9 (`krm-menu/lua/lua549`) | MIT, texte dans `lua.h` |
 | Rasmus Andersson, The Inter Project Authors | police [Inter](https://github.com/rsms/inter) | OFL 1.1 |
@@ -56,6 +57,6 @@ Textes des licences : dossier `licences/`.
 
 ## Marques
 
-GTA, Oppressor : Rockstar Games. Écussons du fond (`krm-ui/krm_motif.h`) : Paris Saint-Germain et UEFA. Projet de fan, sans lien avec eux.
+Lacoste et Nike (`tenue-jason/`) : à leurs marques. GTA, Oppressor : Rockstar Games. Écussons du fond (`krm-ui/krm_motif.h`) : Paris Saint-Germain et UEFA. Projet de fan, sans lien avec eux.
 
 Un oubli ou une erreur : dis-le, ce sera corrigé.
