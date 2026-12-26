@@ -124,7 +124,7 @@ typedef struct {
 __attribute__((section(".imp"), used)) krm_imp2 IMP = { 0x323030545241524bull };
 
 /* creation thread pile 64 Ko (defaut trop gros : memoire flexible GTA presque pleine) */
-static uint8_t g_tstk[0x8000] __attribute__((aligned(4096)));   /* 64 -> 32 Ko (place contextes PNJ) */
+static uint8_t g_tstk[0x8000] __attribute__((aligned(4096), section(".bss.0pile")));   /* premiere du bloc : un debordement tombe dans les tables de lien, mortes, plus sur g_fgm */   /* 64 -> 32 Ko (place contextes PNJ) */
 static int g_tstk_used;
 static int32_t krm_spawn(void *(*fn)(void *), void *arg, const char *name)
 {
@@ -160,7 +160,7 @@ static void wheel_pad(uint8_t *d)            /* thread jeu, apres lecture manett
     if (IMP.champ && CHS->open) IMP.menu_open = 1;
     if (IMP.menu_open) return;
     if (IMP.champ) { IMP.pad_held = b; IMP.renders = 0; }
-    if ((pr & 0x2000) && g_em_play) g_em_req = -1;   /* rond : stop emote (passe aussi au jeu) */
+    if ((pr & 0x2000) && g_em_play && g_em_play <= EMO_N) g_em_req = -1;   /* rond : stop emote (passe aussi au jeu) */
 }
 #else
 /* ---- roue emotes : dessin calque glass (crochet KG_OVERLAY dans kg_build) + manette (wheel_pad) ---- */
@@ -175,7 +175,7 @@ static int wh_build(float tsec)
     if (!g_wh_open) return 0;
     PS_CR(0, 2);
     const float S = KG, R = 270 * S, RI = 92 * S, RC = 181 * S, CD = 118 * S;
-    float cx = KG_W * .5f, cy = KG_M + 14 * S + R;
+    float cx = KG_W * .5f, cy = KG_M + KG_GY + 14 * S + R;
     float led = kg_frac(tsec * .18f), gp = kg_frac(tsec * .12f);
     kg_add(KG_FILL, KP_GLASS, cx - R, cy - R, 2 * R, 2 * R, R, 0, K_PANEL, K_NAVY, 1.f, 0);
     kg_add(KG_FILL, KP_SOL, cx - R + 2 * S, cy - R + 2 * S, 2 * R - 4 * S, R * .7f, R, 0, K_WHITE, K_WHITE, .035f, 0);
@@ -224,7 +224,7 @@ static void wheel_pad(uint8_t *d)   /* thread jeu, apres lecture manette ; roue 
     if (IMP.menu_open) { g_wh_open = 0; g_wh_t0 = 0; return; }
     if (IMP.champ) { IMP.pad_held = b; IMP.renders = 0; }
     if (!g_wh_open) {
-        if ((pr & 0x2000) && g_em_play) g_em_req = -1;   /* rond : stop emote (passe aussi au jeu) */
+        if ((pr & 0x2000) && g_em_play && g_em_play <= EMO_N) g_em_req = -1;   /* rond : stop emote (passe aussi au jeu) */
         if ((b & 0x80) && !(b & 0xc04)) {                /* Gauche seule (R3+Gauche = test natives, L1/R1 = combos) */
             uint64_t now = IMP.proc_time();
             if (!g_wh_t0) g_wh_t0 = now;
@@ -277,7 +277,7 @@ static krm_menu g_m;
 /* ---- sortie : tuiles ecran 64KB_R_X A2R10G10B10 ---- */
 #define BUF_BYTES 33423360ull
 #define OX 2816u                                   /* position calque a l'ecran (px 4K), multiple 32 : blocs 4x8 alignes */
-#define OY 480u   /* droite, centre vertical */
+#define OY 360u   /* droite ; 480 - bande du titre (120) : video et liste restent a leur place */
 static uint32_t g_dx[128], g_dy[128];
 static kg_anim g_an;
 
@@ -655,7 +655,7 @@ static void emit_lpz(void *ctx, int X, int Y, int n, const uint16_t *px)
         g_lzrow[X + i] = (r >> 2) | (g >> 2) << 8 | (b >> 2) << 16 | ((a * 255u + 512u) >> 10) << 24;
     }
 #ifdef KRM_FILM
-    int fy = Y - KV_IX;
+    int fy = Y - KV_IY;
     if (g_kfilm && KV.init && g_lzfull2 >> g_lzim & 1 && fy >= 0 && fy < KV_OH) {   /* interieur du bandeau : au film seul */
         uint32_t *d = (uint32_t *)(uintptr_t)(g_lzimg + ((uint64_t)oy * LZ_OW + LZ_DX) * 4); int a = KV_IX + KV.in0[fy], b = KV_IX + KV_OW - KV.in0[fy];
         memcpy(d, g_lzrow, (size_t)a * 4); memcpy(d + b, g_lzrow + b, (size_t)(KG_W - b) * 4);
@@ -774,12 +774,12 @@ static void lzc_check(int im, int nb)
         if ((b & 7) != turn && !g_lzhot[b]) continue;
         if (!g_lzh[im][b]) continue;         /* pas encore dessinee */
 #ifdef KRM_FILM
-        if (g_kfilm && b * 8 >= KV_IX && b * 8 + 8 <= KV_IX + KV_OH) continue;   /* bandeau : redessine sans arret par le film */
+        if (g_kfilm && b * 8 >= KV_IY && b * 8 + 8 <= KV_IY + KV_OH) continue;   /* bandeau : redessine sans arret par le film */
 #endif
         for (int Y = b * 8 + (turn2 & 1); Y < b * 8 + 8 && Y < KG_H; Y += 2) {   /* une ligne sur deux, puis l'autre moitie au tour suivant */
             int oy = Y + LZ_DY;
 #ifdef KRM_FILM
-            if (g_kfilm && Y >= KV_IX && Y < KV_IX + KV_OH) continue;   /* bandes du bord du film : seulement les lignes hors du film (v12 : redessinees 70 fois par seconde pour rien) */
+            if (g_kfilm && Y >= KV_IY && Y < KV_IY + KV_OH) continue;   /* bandes du bord du film : seulement les lignes hors du film (v12 : redessinees 70 fois par seconde pour rien) */
 #endif
             if (oy < 0 || oy >= LZ_OH || lzc_sum((const volatile uint32_t *)(uintptr_t)(g_lzimg + ((uint64_t)oy * LZ_OW + LZ_DX) * 4)) == g_lzck[im][Y]) continue;
             static uint16_t n, lo = 0xffff, hi;
@@ -796,7 +796,7 @@ static void lzc_check(int im, int nb)
 static void emit_film(void *ctx, int X, int Y, int n, const uint16_t *px)
 {
     int oy = Y + LZ_DY; if (oy < 0 || oy >= LZ_OH) return;
-    uint32_t *d = ctx ? (uint32_t *)ctx + (Y - KV_IX) * LZ_OW + X - KV_IX : (uint32_t *)(uintptr_t)(g_lzimg + ((uint64_t)oy * LZ_OW + LZ_DX + (uint64_t)X) * 4), *e = d + n; const char *s0 = (const char *)d;
+    uint32_t *d = ctx ? (uint32_t *)ctx + (Y - KV_IY) * LZ_OW + X - KV_IX : (uint32_t *)(uintptr_t)(g_lzimg + ((uint64_t)oy * LZ_OW + LZ_DX + (uint64_t)X) * 4), *e = d + n; const char *s0 = (const char *)d;
     const __m128i mx = _mm_set1_epi16(1023), al = _mm_set1_epi32((int)0xff000000u);
     for (; n >= 4; n -= 4, d += 4, px += 16) {
         __m128i u = _mm_srli_epi16(_mm_min_epu16(_mm_loadu_si128((const __m128i *)px), mx), 2), v = _mm_srli_epi16(_mm_min_epu16(_mm_loadu_si128((const __m128i *)(px + 8)), mx), 2);
@@ -804,6 +804,12 @@ static void emit_film(void *ctx, int X, int Y, int n, const uint16_t *px)
     }
     for (; n > 0; n--, d++, px += 4) *d = (uint32_t)(px[0] > 1023 ? 255 : px[0] >> 2) | (uint32_t)(px[1] > 1023 ? 255 : px[1] >> 2) << 8 | (uint32_t)(px[2] > 1023 ? 255 : px[2] >> 2) << 16 | 0xff000000u;
     for (const char *p = (const char *)((uintptr_t)(e - 1) & ~(uintptr_t)63); p + 64 > s0; p -= 64) __asm__ volatile("clflushopt %0" :: "m"(*p));
+}
+static __attribute__((minsize)) void emit_titre(void *ctx, int X, int Y, int n, const uint16_t *px)   /* boite du titre : couleurs premultipliees, fond transparent */
+{
+    uint32_t *d = (uint32_t *)ctx + Y * LZ_OW + X; const char *s0 = (const char *)d, *e = (const char *)(d + n);
+    for (int i = 0; i < n; i++, px += 4) { uint32_t a = px[3] > 1024 ? 1024 : px[3]; d[i] = a ? (uint32_t)(px[0] > 1023 ? 255 : px[0] >> 2) | (uint32_t)(px[1] > 1023 ? 255 : px[1] >> 2) << 8 | (uint32_t)(px[2] > 1023 ? 255 : px[2] >> 2) << 16 | (a * 255u + 512u) >> 10 << 24 : 0u; }
+    for (const char *p = (const char *)((uintptr_t)s0 & ~(uintptr_t)63); p < e; p += 64) __asm__ volatile("clflushopt %0" :: "m"(*p));
 }
 static int g_fmfix;                          /* 1 = film fige : une seule image (reglage coupe, ou console trop lente) */
 static uint32_t g_fmus;                      /* cout moyen d'une image du film (us) */
@@ -881,6 +887,7 @@ static void ff_run(void)
         kv_tick(buf, g_fmfix ? 0.f : g_ff.dt, g_ff.open && !k, g_ff.cat, g_ff.sel); if (g_fmfix) film_fix();
         uint64_t t0 = IMP.proc_time();
         kv_draw(&g_wk[0].ws, buf, emit_film, (void *)(uintptr_t)(g_fgm + FG_FILM + (uint64_t)(g_ff.pair * 2 + k) * FG_FSZ));
+        kv_title(&g_wk[0].ws, emit_titre, (void *)(uintptr_t)(g_fgm + FG_TITR(g_ff.pair * 2 + k)));
         __asm__ volatile("sfence" ::: "memory");
         uint32_t us = (uint32_t)(IMP.proc_time() - t0); if (us > 20000) us = 20000;
         g_fmus = g_fmus ? (g_fmus * 31 + us) / 32 : us; CHS->film_us = g_fmus | 1u << 31;
@@ -926,6 +933,7 @@ static void film_step(uint64_t now, int im)
 {
     static uint64_t last; static uint32_t turn;
     _Static_assert(sizeof g_wk[0].bc + sizeof g_wk[0].ba >= KV_BUFSZ + 32, "tampon du film");
+    _Static_assert(KG_H + LZ_DY <= LZ_OH && FG_TITR(7) + KT_H * LZ_OW * 4u - KT_W * 4u <= FG_BYTES && FG_TITR(0) >= FG_FILM + 8u * FG_FSZ, "place du titre");
     if (!g_kfilm || !g_m.open || g_lzkey == 8) return;
     int open = !g_lzshown; turn++;
     if (LZ_FGF) {
@@ -969,6 +977,7 @@ static void lpz_step(void)
         g_lzshown = 0; g_lzclr = 0; g_lzfull2 = 0; g_lzkey = -1; g_lznext = 0;
         return;
     }
+    g_fgm = st - FG_ST;   /* gel 25/12 : voir fg_draw ; ici pour la 1re image du film, calculee avant l'affichage */
     static uint64_t t_on; static int redo;   /* LPZ prevenu en 100 ms au plus : ce qu'il a ecrit avant est redessine une fois */
     if (!g_lzclr) { t_on = now; redo = 1; }
     if (g_lzshown) lpz_ui(1);                /* drapeaux d'affichage : LPZ les remet a 0 */
@@ -982,7 +991,7 @@ static void lpz_step(void)
         g_lzclr |= 1 << im; g_lznext = 0;
     }
 #ifdef KRM_FILM
-    { static int fon = -1; int f = IMP.champ != 0; static int lent; if (g_fmus > (LZ_FGF ? 14000u : 9000u)) lent = 1; g_fmfix = f && (CHS->film_off & 1 || lent); if (f != fon) { fon = g_kfilm = f; g_lzkey = -1; g_lznext = 0; } }   /* reglage change : tout redessiner */
+    { static int fon = -1; int f = IMP.champ != 0; static int lent; if (g_fmus > (LZ_FGF ? 14000u : 9000u)) lent = 1; g_fmfix = f && (CHS->film_off & 1 || lent); if (f != fon) { fon = g_kfilm = f; g_ktit = f && LZ_FGF; g_lzkey = -1; g_lznext = 0; } }   /* reglage change : tout redessiner */
     if (now < g_lznext) { if (g_lzfull2 >> im & 1) film_step(now, im); return; }
 #else
     if (now < g_lznext) return;

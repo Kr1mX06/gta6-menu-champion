@@ -3,6 +3,7 @@
 #include "ch_nat.h"
 #include "ch_menu.h"
 #include "ch_world.h"
+#include "ch_toile.h"
 #include "ch_self.h"
 static int veh_kind(u64 k);
 #include "ch_veh.h"
@@ -20,7 +21,7 @@ static const char *gtext(u32 h) { static u64 t[32] __attribute__((aligned(32)));
 #include "../../krm-ui/krm_font2.h"
 
 enum { PG_FAVS = PG_FAV, PG_SELF, PG_WANT, PG_VEH, PG_WEAP, PG_TP, PG_WORLD, PG_LOOK, PG_LEO, PG_SHOP, PG_SET,
-       PG_MOVE, PG_BODY, PG_STAT, PG_FF, PG_VSPAWN, PG_VDRIVE, PG_VLOOK, PG_VPAINT, PG_VHAND, PG_VBREAK, PG_WBUL, PG_WX, PG_TIME, PG_WATER, PG_FXP, PG_STREET, PG_CHAOS, PG_SCENE, PG_GUARD, PG_POW, PG_MONEY, PG_HELP, PG_ZOMB, PG_HUNG, PG_CRED, PG_ECHO, PG_ESP, PG_TEST, PG_TICO, PG_TTEX,
+       PG_MOVE, PG_BODY, PG_STAT, PG_FF, PG_VSPAWN, PG_VDRIVE, PG_VLOOK, PG_VPAINT, PG_VHAND, PG_VBREAK, PG_WBUL, PG_WX, PG_TIME, PG_WATER, PG_FXP, PG_STREET, PG_CHAOS, PG_SCENE, PG_GUARD, PG_POW, PG_MONEY, PG_HELP, PG_ZOMB, PG_HUNG, PG_CRED, PG_ECHO, PG_ESP, PG_TEST, PG_TICO, PG_TTEX, PG_VREAL,
        PG_DYN, PG_VCLS = PG_DYN, PG_VLIST, PG_WCLS, PG_WLIST, PG_PCLS, PG_PLIST, PG_SCLS, PG_MCLS, PG_MLIST, PG_OUTF, PG_CUST, PG_FXL, PG_WDG, PG_WDC, PG_WDS, PG_WDL, PG_WDV, PG_BS, PG_PV, PG_EMO, PG_HOMES, PG_HOME, PG_LUA, PG_TSND, PG_TFNT, PG_N };
 static void a_sea(int v) { c_flood = v; good(v ? "La mer se vide" : "Mer normale"); }
 #ifdef KRM_LUA                      /* plugins Lua : version suivante (chargeur avec lua/krm_lua.c) */
@@ -49,7 +50,9 @@ static const mi I_MOVE[] = {
     SEC("SAUTS"), TG("Super saut", f_jump, "Saute très haut, sans te faire mal en retombant."), SL("Hauteur", c_jump, 1, 10, 1, "De 2 m à 40 m."), TG("Sauts multiples (carré)", f_multi, "En l'air, carré pour ressauter, 6 fois."), TG("Dash en l'air (rond)", f_dash, "Rond en l'air : file là où tu regardes."), TG("Planer (carré tenu)", f_wing, "Tiens carré en tombant. Regarde vers le bas pour accélérer."), TG("Atterrissage doux", f_heroland, "Freine la chute quand un saut spécial est actif."), TG("Ralenti pendant les sauts", f_slowjump, "Le temps ralentit quand tu es en l'air."),
     SEC("VITESSE"), TG("Super sprint", f_run, "Cours plus vite que les voitures."), LI("Vitesse", c_run, O_RUN, "Multiplie ta course."), TG("Nage rapide", f_swim, "Sprinte dans l'eau pour filer."),
     SEC("CIEL"), AC("Sauter de 700 m", a_skydive, 0, "Téléporte dans le ciel, puis chute libre."), AC("Bond vers le ciel", a_up, 30, "À pied ou en voiture."), AC("Tomber par terre", a_ragdoll, 0, "Pour rire.") };
-static const mi I_BODY[] = { SEC("CORPS"), AC("Nettoyer le perso", a_clean, 0, "Sang, saleté, eau."), TG("Bloquer la sueur", f_sweat, "Garde la sueur au niveau choisi."), SL("Sueur (%)", c_sweat, 0, 100, 10, "0 = sec."), TG("Ivre", f_drunk, "Démarche et caméra qui tanguent."), SEC("LUMIÈRE"), TG("Aura lumineuse", f_aura, "Une lumière te suit."), LI("Couleur de l'aura", c_auracol, O_AURA, "") };
+static void a_toile(int v) { if (S.tl_req) *S.tl_req = v; }
+static const mi I_BODY[] = { SEC("CORPS"), AC("Nettoyer le perso", a_clean, 0, "Sang, saleté, eau."), TG("Bloquer la sueur", f_sweat, "Garde la sueur au niveau choisi."), SL("Sueur (%)", c_sweat, 0, 100, 10, "0 = sec."), TG("Ivre", f_drunk, "Démarche et caméra qui tanguent."), SEC("LUMIÈRE"), TG("Aura lumineuse", f_aura, "Une lumière te suit."), LI("Couleur de l'aura", c_auracol, O_AURA, ""),
+    SEC("TOILE"), SLF("Pose toile", c_toile, 0, 19, 1, a_toile, "Poses du plugin Toile. 0 = aucune. Tu peux les essayer ici.") };
 static const mi I_FF[] = { SEC("CHAMP DE FORCE"), LI("Effet", c_ff, O_FF, "Pousser, exploser les voitures, ou les deux."), SL("Taille (m)", c_ffr, 4, 30, 1, "Distance autour de toi.") };
 static const mi I_MONEY[] = { SEC("LIQUIDE"), LA("Ajouter du liquide", c_cash, O_CASH, a_cash, 0, "Gauche/droite pour le montant, croix pour valider."), LA("Retirer du liquide", c_cash, O_CASH, a_cash, 2, "Pas plus que ce que tu as."), SEC("BANQUE"), LA("Ajouter en banque", c_cash, O_CASH, a_cash, 1, "Gauche/droite pour le montant, croix pour valider."), LA("Retirer de la banque", c_cash, O_CASH, a_cash, 3, "Pas plus que le solde."), SEC("BLOQUER"), TG("Liquide bloqué", f_lockc, "Ce que tu dépenses en liquide revient. Ce que tu gagnes reste.") };
 static const mi I_STAT[] = {
@@ -60,8 +63,9 @@ static const mi I_WANT[] = {
     SEC("EN DIRECT"), IN("Étoiles", w_l1), IN("Points", w_l2), IN("Police", w_l3),
     SEC("ÉTOILES"), LA("Mettre des étoiles", c_stars, O_STARS, a_wset, -1, "Gauche/droite puis croix."), AC("Effacer la recherche", a_wclear, 0, "Pour toi et ton partenaire."), AC("Oublier tenue et visage", a_wforget, 0, "La police ne sait plus à quoi tu ressembles."), TG("Bloquer les étoiles", f_wlock, "Garde le niveau actuel."), TG("Jamais recherché", f_wnever, "Zéro étoile, quoi que tu fasses."),
     SEC("POLICE"), TG("La police t'ignore", f_wpol, "Elle ne réagit plus à toi."), TG("Crimes sans étoiles", f_wcrime, "Tes crimes ne comptent plus."), LI("Difficulté", c_wdiff, O_DIFF, "Force de la police.") };
+#include "ch_vraies.h"
 static const mi I_VEH[] = {
-    PG("Faire apparaître", PG_VSPAWN, "Les 327 véhicules du jeu."), PG("Conduite", PG_VDRIVE, "Nitro, saut, voiture volante, drift."), PG("Peinture", PG_VPAINT, "Couleurs, finitions, arc-en-ciel."), PG("Personnaliser", PG_CUST, "Toutes les pièces de ton véhicule."), PG("Maniabilité", PG_VHAND, "Moteur, freins, adhérence, hauteur."), PG("Look et sons", PG_VLOOK, "Phares, portes, sirène, saleté."),
+    PG("Vraies voitures", PG_VREAL, "9 vrais modèles : BMW, Porsche, Ferrari..."), PG("Faire apparaître", PG_VSPAWN, "Les 327 véhicules du jeu."), PG("Conduite", PG_VDRIVE, "Nitro, saut, voiture volante, drift."), PG("Peinture", PG_VPAINT, "Couleurs, finitions, arc-en-ciel."), PG("Personnaliser", PG_CUST, "Toutes les pièces de ton véhicule."), PG("Maniabilité", PG_VHAND, "Moteur, freins, adhérence, hauteur."), PG("Look et sons", PG_VLOOK, "Phares, portes, sirène, saleté."),
     SEC("RÉPARER"), AC("Comme neuf", a_vfix, 1, "Moteur, carrosserie, pneus."), AC("Réparer le moteur", a_vfix, 0, ""), AC("Plein d'essence et batterie", a_vfuel, 0, ""), AC("Remettre droit", a_vup, 0, ""), AC("Laver", a_vwash, 0, ""),
     SEC("PROTECTION"), TG("Véhicule invincible", f_vgod, ""), TG("Pneus increvables", f_vtyre, ""), TG("Sans traceur (police)", f_vtrk, "Enlève le traceur des véhicules volés."), TG("Portes verrouillées", f_vlock, "Personne ne monte."), TG("Redresser tout seul", f_vflip, "Si tu finis sur le toit."), TG("Ouvrir les voitures fermées", f_vsteal, "Déverrouille celles qui t'entourent."),
     SEC("REMORQUES"), AC("Accrocher la remorque", a_tow, 1, "La plus proche, à 30 m au maximum. Gare-toi devant."), AC("Décrocher", a_tow, 0, ""), PGA("Faire apparaître une remorque", PG_VLIST, 22, "28 remorques. Coupe d'abord « Remplacer le précédent »."),
@@ -137,7 +141,7 @@ static const mi I_CRED[] = { SEC("LE MENU"), CR("Krimo", C1, "rimka_06510. L'id�
 #define D(t, a) { t, a, NEL(a), -1 }
 const pagedef PAGES[PG_N] = {
     [PG_FAV] = { "Favoris" }, [PG_SELF] = D("Joueur", I_SELF), [PG_WANT] = D("Recherche", I_WANT), [PG_VEH] = D("Véhicule", I_VEH), [PG_WEAP] = D("Armes", I_WEAP), [PG_TP] = D("Téléport", I_TP), [PG_WORLD] = D("Monde", I_WORLD), [PG_LOOK] = D("Tenues", I_LOOK),
-    [PG_ESP] = D("", I_ESP), [PG_TEST] = D("", I_TEST), [PG_TICO] = D("", I_TICO), [PG_TTEX] = D("", I_TTEX),
+    [PG_ESP] = D("", I_ESP), [PG_TEST] = D("", I_TEST), [PG_TICO] = D("", I_TICO), [PG_TTEX] = D("", I_TTEX), [PG_VREAL] = D("", I_VREAL),
     [PG_LEO] = { "Folies", I_LEO, NEL(I_LEO), 1 }, [PG_SHOP] = { "Immobilier", I_SHOP, NEL(I_SHOP), 2 }, [PG_SET] = D("Réglages", I_SET), [PG_MOVE] = D("", I_MOVE), [PG_BODY] = D("", I_BODY), [PG_STAT] = D("", I_STAT), [PG_FF] = D("", I_FF), [PG_VSPAWN] = D("", I_VSPAWN), [PG_VDRIVE] = D("", I_VDRIVE), [PG_VLOOK] = D("", I_VLOOK), [PG_VPAINT] = D("", I_VPAINT),
     [PG_VHAND] = D("", I_VHAND), [PG_VBREAK] = D("", I_VBREAK), [PG_WBUL] = D("", I_WBUL), [PG_WX] = D("", I_WX), [PG_TIME] = D("", I_TIME), [PG_WATER] = D("", I_WATER), [PG_FXP] = D("", I_FXP), [PG_STREET] = D("", I_STREET), [PG_CHAOS] = D("", I_CHAOS), [PG_SCENE] = D("", I_SCENE), [PG_GUARD] = D("", I_GUARD), [PG_MONEY] = D("", I_MONEY), [PG_HELP] = D("", I_HELP), [PG_ZOMB] = D("", I_ZOMB), [PG_HUNG] = D("", I_HUNG), [PG_CRED] = D("", I_CRED), [PG_ECHO] = D("", I_ECHO) };
 const i16 CATPAGE[NCAT] = { PG_SELF, PG_WANT, PG_VEH, PG_WEAP, PG_TP, PG_WORLD, PG_LOOK, PG_LEO, PG_SHOP, PG_SET };
@@ -297,7 +301,7 @@ __attribute__((used)) void ch_script(void *c)
     static int nf, ns, first = 1; if (first && S.nc_flag && S.nc_speed) { first = 0; nf = f_nc = *S.nc_flag; ns = c_ncs = *S.nc_speed; }
     menu_input();
     if (S.nc_flag) { if (f_nc != nf) *S.nc_flag = f_nc; nf = f_nc = *(volatile int *)S.nc_flag; } if (S.nc_speed) { if (c_ncs != ns) *S.nc_speed = c_ncs; ns = c_ncs = *(volatile int *)S.nc_speed; }
-    if (in) { self_tick(); wanted_tick(); tp_tick(); spawn_tick(); veh_tick(); auto_max(); weap_tick(); money_tick(); rel_tick(); env_tick(); pm_tick(); of_tick(); wd_tick(); fps_tick(); fun_tick(); new_tick(); ec_tick(); ps_tick(); trace_(); LUA_TICK home_note(); sh_tick(PG_TICO, PG_TTEX); if (S.hs_warp) { int i = S.hs_warp - 1; S.hs_warp = 0; home_do(i, 2); } if (S.open && g_st[g_sp].pg == PG_PV && EVERY(40)) pv_scan(); }
+    if (in) { self_tick(); tl_move(); tl_body(); hk_find(); tl_arme(); wanted_tick(); tp_tick(); spawn_tick(); veh_tick(); auto_max(); weap_tick(); money_tick(); rel_tick(); env_tick(); pm_tick(); of_tick(); wd_tick(); fps_tick(); fun_tick(); new_tick(); ec_tick(); ps_tick(); trace_(); LUA_TICK home_note(); sh_tick(PG_TICO, PG_TTEX); if (S.hs_warp) { int i = S.hs_warp - 1; S.hs_warp = 0; home_do(i, 2); } if (S.open && g_st[g_sp].pg == PG_PV && EVERY(40)) pv_scan(); }
     if (S.open) { g_status[0] = 0; int h = (int)G32(0xe0ec6e0ull) % 24, m = (int)G32(0xe0ec6e4ull) % 60; if (h < 10) scat(g_status, 24, "0"); snum(g_status, 24, h); scat(g_status, 24, ":"); if (m < 10) scat(g_status, 24, "0"); snum(g_status, 24, m); }
     if (in && dr_need(ix, t)) draw_pass(ix, t);
     static int wo; if (S.open || wo) view_build(); wo = (int)S.open;

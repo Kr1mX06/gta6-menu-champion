@@ -16,8 +16,9 @@
 #define KG_M (12 * KG)                       /* marge : place du halo de la selection */
 #define KG_PW (584 * KG)
 #define KG_W ((int)(KG_PW + 2 * KG_M))
-#define KG_H ((int)(880 * KG))               /* = hauteur visible dans l'overlay LPZ (1324 lignes) */
-#define KG_GS 12
+#define KG_GY (80 * KG)                       /* bande du titre CHAMPION, au-dessus de la video (Krimo 25/12) */
+#define KG_H ((int)(880 * KG + KG_GY))       /* tient dans l'overlay LPZ : 1464 - LZ_DY */
+#define KG_GS 13                             /* 12 -> 13 : le verre, tres flou, garde la meme place memoire malgre la bande du titre */
 #define KG_GW (KG_W / KG_GS + 2)
 #define KG_GH (KG_H / KG_GS + 2)
 
@@ -236,8 +237,17 @@ static __attribute__((noinline, minsize)) void kg_gem(float x, float y, float w,
 static void kg_dot(float x, float y, float r, kc c, float a) { KG_FILLS(x - r, y - r, 2 * r, 2 * r, r, c, a); }
 /* en-tete vivant (krm_film.h) : ici seulement le fond, le lisere et les textes ; le film se pose dessus a chaque image */
 static int g_kfilm;                          /* 1 = film (pose par l'appelant), 0 = fond et titre seulement (sans LPZ) */
+static int g_ktit;                           /* 1 = titre anime pose par la puce graphique (kv_title), 0 = titre fixe */
 static int g_kvi0, g_kvi1, g_kvt0, g_kvt1;
 #define KV_LBL "PARIS SAINT-GERMAIN"
+/* titre dans sa bande : boite de 600 x 80 (deux par ligne de 1200 en memoire graphique), bas de la boite = bas de la pilule */
+#define KT_W 600
+#define KT_H 80
+#define KT_SP 28.f                           /* entre lettres */
+#define KT_TX 4                              /* C dans la boite */
+#define KT_TOP (-12)                         /* haut de ligne du titre pose, dans la boite */
+#define KT_X ((int)KG_M + ((int)KG_PW - 581) / 2 - KT_TX)   /* 581 = largeur du mot */
+#define KT_Y ((int)(KG_M + KG_GY - 9 * KG) - 3 - KT_H)
 static __attribute__((noinline, minsize)) void kv_items(float px, float py, float pw, float led)
 {
     const float S = KG; const kg_light *L = &KG_L;
@@ -245,7 +255,8 @@ static __attribute__((noinline, minsize)) void kv_items(float px, float py, floa
     kg_add(KG_FILL, KP_VGRAD, px, py, pw, ah, R, 0, L->sky[1], L->sea, 1.f, 0);
     kg_add(KG_RING, KP_LED, px, py, pw, ah, R, 2.2f * S, K_WHITE, K_WHITE, .95f, led);
     g_kvi0 = g_nit; g_kvt0 = g_ntx;
-    kg_text(KF_SMALL, tx + 3.2f * S, py + 21.2f * S, KV_LBL, K_INK, .55f, 3.5f * S); kg_text(KF_SMALL, tx + 2 * S, py + 20 * S, KV_LBL, K_WHITE, .95f, 3.5f * S);
+    const float lw = k_text_w(KF_SMALL, KV_LBL, 3.5f * S), lx = px + (pw - lw) * .5f;   /* centre, une etoile de chaque cote (Krimo 25/12) */
+    kg_text(KF_SMALL, lx + 1.2f * S, py + 21.2f * S, KV_LBL, K_INK, .55f, 3.5f * S); kg_text(KF_SMALL, lx, py + 20 * S, KV_LBL, K_WHITE, .95f, 3.5f * S);
     if (g_kx.status && g_kx.status[0]) {
         float w = k_text_w(KF_SMALL, g_kx.status, 1 * S) + 28 * S, h = 30 * S, x = px + pw - w - 26 * S, y = py + 17 * S;
         KG_FILLS(x, y, w, h, h * .5f, K_INK, .50f);
@@ -254,13 +265,13 @@ static __attribute__((noinline, minsize)) void kv_items(float px, float py, floa
         kg_text(KF_SMALL, x + 14 * S, y + (h - KF[KF_SMALL].line) * .5f, g_kx.status, K_WHITE, 1.f, 1 * S);
     }
     for (int i = 0; i < 2; i++) {   /* 2 etoiles tour Eiffel : Ligue des champions 2025 et 2026 */
-        float w = 31 * S, x = tx + (12 + i * 36) * S + k_text_w(KF_SMALL, KV_LBL, 3.5f * S), y = py + 13.f * S;
+        float w = 31 * S, x = i ? lx + lw + 8 * S : lx - 41 * S, y = py + 13.f * S;
         kg_add(KG_FILL, KP_ETOILE, x + 1.2f * S, y + 1.4f * S, w, w, 0, 0, K_INK, K_INK, .60f, 0);
         kg_add(KG_FILL, KP_ETOILE, x, y, w, w, 0, 0, KC(0xffe08a), KC(0xb07f24), 1.f, 0);
     }
-    for (int i = 0; i < g_kx.stars && i < 6; i++) kg_glyph(KF_ICO2, KI3_STAR, tx + (94 + i * 17) * S + k_text_w(KF_SMALL, KV_LBL, 3.5f * S), py + 17 * S, KC(0xffd24a), 1.f);
+    for (int i = 0; i < g_kx.stars && i < 6; i++) kg_glyph(KF_ICO2, KI3_STAR, tx + i * 17 * S, py + 17 * S, KC(0xffd24a), 1.f);
     g_kvi1 = g_nit; g_kvt1 = g_ntx;
-    if (!g_kfilm) { kg_text2(KF_TITLE, tx + 2.5f * S, py + 50.5f * S, "CHAMPION", K_INK, K_INK, 0, .75f, 1.f * S, 0); kg_text2(KF_TITLE, tx, py + 48 * S, "CHAMPION", K_WHITE, K_WHITE, 0, 1.f, 1.f * S, 0); }
+    if (!g_ktit) { kg_text2(KF_TITLE, KT_X + KT_TX + 4, KT_Y + KT_TOP + 4, "CHAMPION", K_INK, K_INK, 0, .75f, KT_SP, 0); kg_text2(KF_TITLE, KT_X + KT_TX, KT_Y + KT_TOP, "CHAMPION", K_WHITE, K_WHITE, 0, 1.f, KT_SP, 0); }
 }
 
 /* ------------------------------------------------------------------ construction liste (chaque image) */
@@ -280,10 +291,11 @@ static void kg_build(krm_menu *m, kg_anim *an, float tsec)
     float led = kg_frac(tsec * (g_kx.stars > 0 ? .9f : .12f));
     int top = m->top[m->page], nvis = P->n - top;
     if (nvis > KRM_VISIBLE) nvis = KRM_VISIBLE;
-    float px = KG_M, py = KG_M, pw = KG_PW;
+    float px = KG_M, py = KG_M + KG_GY, pw = KG_PW;
 
     kg_lightset(px, py);
-    kg_slab(px - KU_SLAB * S, py - KU_SLAB * S, pw + 2 * KU_SLAB * S, KG_PANEL_H + 2 * KU_SLAB * S, 54 * S);
+    kg_slab(px - KU_SLAB * S, py - KG_GY - KU_SLAB * S, pw + 2 * KU_SLAB * S, KG_PANEL_H + KG_GY + 2 * KU_SLAB * S, 54 * S);
+    kg_pill(px, py - KG_GY, pw, KG_GY - 9 * S, 35 * S, .35f, 0); if (g_kbl) KG_FILLS(px, py - KG_GY, pw, KG_GY - 9 * S, 35 * S, KC(0x12226e), .94f);   /* theme blanc : titre blanc sur bleu marine */
     {   /* bande du maillot dans la vitre, sous les pilules */
         float bx = px + pw * .5f, y = py + KU_ART * .5f * S, h = KG_PANEL_H - KU_ART * .5f * S + (KU_SLAB - 5.f) * S;
         if (g_kbl) kg_add(KG_FILL, KP_BAND, bx - 84 * S, y, 168 * S, h, 0, 0, T->band, T->edge, 1.f, 0);
@@ -482,7 +494,7 @@ static uint8_t g_kbm[KG_GH][KG_GW];   /* cellules utiles (sous verre + marge flo
 static void kg_capture(kg_fetch_fn fetch, void *ctx, const kg_it *gl, int whole)
 {
     kg_it all = *gl;
-    if (whole) { all.x = KG_M - KU_SLAB * KG; all.y = KG_M - KU_SLAB * KG; all.w = KG_PW + 2 * KU_SLAB * KG; all.h = KG_PANEL_H + 2 * KU_SLAB * KG; gl = &all; }   /* menu : la grande vitre */
+    if (whole) { all.x = KG_M - KU_SLAB * KG; all.y = KG_M - KU_SLAB * KG; all.w = KG_PW + 2 * KU_SLAB * KG; all.h = KG_PANEL_H + KG_GY + 2 * KU_SLAB * KG; gl = &all; }   /* menu : la grande vitre */
     memset(g_kbm, 0, sizeof g_kbm);
     {
         int i0 = (int)(gl->x / KG_GS) - 2, i1 = (int)((gl->x + gl->w) / KG_GS) + 4, j0 = (int)(gl->y / KG_GS) - 2, j1 = (int)((gl->y + gl->h) / KG_GS) + 4;

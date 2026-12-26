@@ -121,7 +121,7 @@ static int push(lua_State *L) { lua_pushinteger(L, Q[qn].c.id); qn++; return 1; 
 static uint64_t hs(const char *s) { uint64_t h = 0xcbf29ce484222325ull; for (; *s; s++) { unsigned char c = (unsigned char)*s; if (c >= 'A' && c <= 'Z') c += 32; h = (h ^ c) * 0x100000001b3ull; } return h; }
 static uint64_t fc(double v) { float f = (float)v; uint32_t u; memcpy(&u, &f, 4); return u; }
 static int c_row(lua_State *L) { const char *l = luaL_checkstring(L, 1), *p = luaL_optstring(L, 2, 0); lb_cmd *c = put(L, LB_ROW); c->n = 4; c->a[0] = hs(l); c->a[1] = p ? hs(p) : 0; c->a[2] = (uint64_t)luaL_checkinteger(L, 3) % 3; c->a[3] = (uint32_t)(int32_t)luaL_optinteger(L, 4, 0); return push(L); }
-static int c_f3(lua_State *L) { int op = (int)luaL_checkinteger(L, 1); double v[3]; for (int i = 0; i < 3; i++) { v[i] = luaL_checknumber(L, 2 + i); if (!(v[i] > -1e6 && v[i] < 1e6)) return luaL_error(L, "coordonnee hors limites"); } lb_cmd *c = put(L, op == 3 ? LB_TP : op == 5 ? LB_VEL : LB_BOOM); c->n = 4; for (int i = 0; i < 3; i++) c->a[i] = fc(v[i]); c->a[3] = (uint64_t)luaL_optinteger(L, 5, 0) & 255; return push(L); }
+static int c_f3(lua_State *L) { int op = (int)luaL_checkinteger(L, 1); double v[3]; for (int i = 0; i < 3; i++) { v[i] = luaL_checknumber(L, 2 + i); if (!(v[i] > -1e6 && v[i] < 1e6)) return luaL_error(L, "coordonnee hors limites"); } lb_cmd *c = put(L, op == 3 ? LB_TP : op == 5 ? LB_VEL : op == 8 ? LB_ROPE : LB_BOOM); c->n = 4; for (int i = 0; i < 3; i++) c->a[i] = fc(v[i]); c->a[3] = (uint64_t)luaL_optinteger(L, 5, 0) & 255; return push(L); }
 static int c_car(lua_State *L) { const char *s = luaL_checkstring(L, 1); lb_cmd *c = put(L, LB_CAR); c->n = 1; c->a[0] = s[0] == '0' && s[1] == 'x' ? strtoull(s, 0, 16) : hs(s); return push(L); }
 static int c_snd(lua_State *L) { lb_cmd *c = put(L, LB_SND); c->n = 1; c->a[0] = (uint64_t)luaL_checkinteger(L, 1) & 15; return push(L); }
 typedef struct { uint64_t a, b; } hnd;
@@ -165,7 +165,7 @@ static int c_snap(lua_State *L)
 #define SI(k, v) (lua_pushinteger(L, v), lua_setfield(L, 1, k))
 #define SB(k, v) (lua_pushboolean(L, v), lua_setfield(L, 1, k))
     SN("px", U.px); SN("py", U.py); SN("pz", U.pz); SN("head", U.head); SN("vx", U.vx); SN("vy", U.vy); SN("vz", U.vz); SN("hag", U.hag); SN("food", U.food); SN("drink", U.drink);
-    SI("hp", U.hp); SI("hpmax", U.hpmax); SI("stars", U.stars); SI("hour", U.hour); SI("min", U.min); SI("weap", U.weap); SI("btn", U.btn); SI("lx", U.lx); SI("ly", U.ly); SI("rx", U.rx); SI("ry", U.ry); SI("l2", U.l2); SI("r2", U.r2); SI("model", (lua_Integer)U.veh);
+    SI("hp", U.hp); SI("hpmax", U.hpmax); SI("stars", U.stars); SI("hour", U.hour); SI("min", U.min); SI("weap", U.weap); SI("btn", U.btn); SI("lx", U.lx); SI("ly", U.ly); SI("rx", U.rx); SI("ry", U.ry); SI("l2", U.l2); SI("r2", U.r2); SI("model", (lua_Integer)U.veh); SN("ax", U.ax); SN("ay", U.ay); SN("az", U.az); SI("ahit", U.ahit); SI("r2n", U.z0);
     SB("veh", !!(U.fl & LF_VEH)); SB("dead", !!(U.fl & LF_DEAD)); SB("menu", !!(U.fl & LF_MENU)); SB("noclip", !!(U.fl & LF_NOCLIP)); SB("air", !!(U.fl & LF_AIR)); SB("swim", !!(U.fl & LF_SWIM)); return 0;
 }
 static const luaL_Reg CF[] = { { "row", c_row }, { "f3", c_f3 }, { "car", c_car }, { "snd", c_snd }, { "who", c_who }, { "nat", c_nat }, { "natives", c_natives }, { "poll", c_poll }, { "hud", c_hud }, { "hudn", c_hudn }, { "log", c_log }, { "notify", c_notify }, { "store", c_store }, { "snap", c_snap }, { 0, 0 } };

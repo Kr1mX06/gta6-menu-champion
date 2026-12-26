@@ -137,6 +137,7 @@ static void nc_l2(void)
 #include "krm_pose.h"
 /* EMOTES[EMO_N] (118, ordre roue VI-Emotes) : krm_emo_list.h via krm_pose.h ; clips : emotes.bin */
 static volatile int g_em_req;     /* 1..EMO_N = jouer emote, -1 = stop (ecrit crochet manette) */
+static volatile int g_tl_req;     /* ligne "Pose toile" du menu : 0 = aucune, 1..TL_N */
 static volatile int g_em_play;    /* emote en cours (1..EMO_N), 0 = aucune : lu crochet manette (rond) */
 /* MUSIQUE : son joue DANS GTA (processus premier plan : loader en arriere-plan = muet). Thread audio runtime (pile g_tstk,
  * thread LPZ coupe) : port via imports GTA (GOT runtime = VA + 0x400000), lit anneau g_aring rempli par loader (music.bin). */
@@ -176,8 +177,18 @@ static void emote_tick(void)
     if (!aud_started && IMP.emo_play) { aud_started = 1; PS_CR(3, 1); if (krm_spawn(krm_audio, 0, "krm_aud")) IMP.aud_h = -3; }   /* thread lance a 1re danse (jeu charge depuis longtemps) */
     static uint64_t t_req;
     if (!IMP.emo) IMP.emo = (uint64_t)(uintptr_t)ps_cbuf;   /* tampon clip pour krm_load5 resident */
+    {   /* TOILE : le plugin choisit une pose par la ligne "Pose toile" ; demarrage et arret passent par le chemin des danses */
+        static int tl_vu;
+        int tl = g_tl_req;
+        if (tl < 0 || tl > TL_N) tl = 0;
+        if (tl != tl_vu) {
+            if (tl) { g_tl_n = tl; if (g_em_play != TL_CLIP + 1 || ps_tstop) g_em_req = TL_CLIP + 1; }
+            else if (g_em_play == TL_CLIP + 1 || g_em_req == TL_CLIP + 1) g_em_req = -1;
+            tl_vu = tl;
+        }
+    }
     int rq = g_em_req;
-    if (rq >= 1 && rq <= EMO_N && IMP.emo_have != (uint32_t)rq) {   /* clip pas charge : arret net (tampon reecrit) + demande loader, attente 3 s max */
+    if (rq >= 1 && rq <= TL_CLIP + 1 && IMP.emo_have != (uint32_t)rq) {   /* clip pas charge : arret net (tampon reecrit) + demande loader, attente 3 s max */
         uint64_t now = IMP.proc_time();
         if (IMP.emo_req != (uint32_t)rq) { ps_on = 0; g_em_play = 0; PS_CR(0, 3); IMP.emo_req = (uint32_t)rq; t_req = now; }
         else if (now - t_req > 3000000) { g_em_req = 0; IMP.render_us = 9; }   /* loader absent (diag 9) */
@@ -185,11 +196,11 @@ static void emote_tick(void)
     }
     if (rq) {
         g_em_req = 0; PS_CR(0, 4);
-        if (rq >= 1 && rq <= EMO_N && ps_play(rq - 1)) { g_em_play = rq; PS_CR(0, 5); }
+        if (rq >= 1 && rq <= TL_CLIP + 1 && ps_play(rq - 1)) { g_em_play = rq; PS_CR(0, 5); }
         else { ps_stop(); g_em_play = 0; }
     }
     if (g_em_play && !ps_on) g_em_play = 0;   /* preparation ratee ou fondu fini */
-    IMP.emo_play = ps_tstop ? 0 : (uint32_t)g_em_play;   /* musique : loader (coupe des debut fondu sortie) */
+    IMP.emo_play = ps_tstop || g_em_play > EMO_N ? 0 : (uint32_t)g_em_play;   /* musique : loader (coupe des debut fondu sortie) */
 }
 
 #include "krm_home.h"  /* Homestead : achat maisons (page Deplacement Champions) */

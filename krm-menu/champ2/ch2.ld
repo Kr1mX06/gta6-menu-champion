@@ -10,7 +10,6 @@ SECTIONS
     .text : { *(.text .text.*) }
     .rodata : { *(.rodata .rodata.*) }
     .data : { *(.data .data.*) }
-    .rela.dyn : { *(.rela*) }
     .dynamic : { *(.dynamic) }
     .dynsym : { *(.dynsym) }
     .dynstr : { *(.dynstr) }
@@ -20,5 +19,6 @@ SECTIONS
     __bss_start = .;
     .bss : { *(.bss .bss.* COMMON) }
     __bss_end = .;
+    .rela.dyn : { *(.rela*) }          /* lue par gen_rt2.py dans l'elf ; hors du bloc envoye (KRM_CH2_REL la remplace) */
     /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) }
 }

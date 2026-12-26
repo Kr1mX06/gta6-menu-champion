@@ -11,6 +11,8 @@
 #define FG_FILM 0x800000u      /* 8 images du film : 4 paires (image ajoutee, image du jeu), lignes de LZ_OW */
 #define FG_FSZ 0x110000u
 #define FG_UI2 FG_FILM         /* 2e image de la page Homestead, preparee cachee : place du film, qui ne sert que menu ouvert */
+#define FG_TITR(im) (0x1080000u + ((uint32_t)(im) >> 1) * (KT_H * LZ_OW * 4u) + ((uint32_t)(im) & 1u) * (KT_W * 4u))   /* 8 titres, apres les films : 2 par rangee, finit a 0x11f7000 */
+#define FG_TTAB 0x705000u      /* leurs tables, 8 x 8 */
 #define FG_ST 0x704000u        /* faux etat LPZ, processeur seul */
 #define FG_W (76u)
 typedef int32_t (*fg_alloc_t)(int64_t, int64_t, uint64_t, uint64_t, int32_t, int64_t *);
@@ -132,8 +134,11 @@ static int fg_hookable(void)
 }
 static int fg_film(fg_cb *cb, int im, uint64_t buf, uint32_t slot)
 {
-    return fg_put(cb, g_fgm + FG_FTAB + ((uint32_t)im * 8u + slot) * 64u, g_fgm + FG_FILM + (uint64_t)im * FG_FSZ, LZ_OW * ((KV_OH + 7) / 8 * 8) * 4, buf,
-                  (uint32_t)((int)OX + KV_IX) | (uint32_t)((int)OY + KV_IX) << 16, (KV_OW + 7) / 8, (KV_OH + 7) / 8);
+    int ok = fg_put(cb, g_fgm + FG_FTAB + ((uint32_t)im * 8u + slot) * 64u, g_fgm + FG_FILM + (uint64_t)im * FG_FSZ, LZ_OW * ((KV_OH + 7) / 8 * 8) * 4, buf,
+                  (uint32_t)((int)OX + KV_IX) | (uint32_t)((int)OY + KV_IY) << 16, (KV_OW + 7) / 8, (KV_OH + 7) / 8);
+    if (ok) fg_put(cb, g_fgm + FG_TTAB + ((uint32_t)im * 8u + slot) * 64u, g_fgm + FG_TITR(im), KT_H * LZ_OW * 4 - ((uint32_t)im & 1u) * (KT_W * 4u), buf,   /* titre, meme image */
+                   (uint32_t)((int)OX + KT_X) | (uint32_t)((int)OY + KT_Y) << 16, KT_W / 8, KT_H / 8);
+    return ok;
 }
 /* a la place de la fonction flip que FGNG appelle, seulement pendant son passage : pose le film sur son image avant qu'elle parte */
 static uint64_t fg_flip(uint64_t dcb, uint64_t handle, uint64_t index, uint64_t mode, uint64_t arg, uint64_t f)
@@ -159,6 +164,7 @@ static void fg_draw(fg_cb *cb, uint64_t handle, uint64_t index, int film)
 {
     static int prev; int was = prev; prev = 0; g_ffgen = g_ffcur = g_fgpl = -1; g_fgmask = 0;
     if (!*(volatile uint32_t *)(uintptr_t)(IMP.lpzst + IMP.lzui)) return;     /* menu et page fermes */
+    g_fgm = IMP.lpzst - FG_ST;                                               /* gel 25/12 : faute GPU a 0x800702000, g_fgm ecrase pendant que le menu etait ferme ; lpzst, qui sert au dessin, est sain */
     if ((g_fgkind != 0x80 && g_fgkind != 0x81) || handle != g_fghandle || index >= g_fgcnt || index > 3 || !g_fgbuf[index]) { IMP.fg_skip++; return; }
     int late = fg_hookable() && FG_R32(FG_COUNTER);
     if (late) g_fgpl = (int)index;

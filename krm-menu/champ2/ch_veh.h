@@ -216,7 +216,7 @@ static void veh_tick(void)
         V3 d = cam_dir(); if (S.open) d = vnorm(vlen(v) > 3.f ? v : f);
         fly += (float)S.r2 * .0028f - (float)S.l2 * .0045f - fly * .0022f; fly = f_clamp(fly, 0.f, 130.f);
         V3 w = vmul(d, fly); v.x += (w.x - v.x) * .10f; v.y += (w.y - v.y) * .10f; v.z += (w.z - v.z) * .10f; set = 1;
-        if (fly > 2.f && !S.open) { NC(0x6f61090ull, VEH, ((V3){ pitch_of(d), 0.f, head_of(d) * 57.29578f }), 2, 1); }
+        if (fly > 2.f && !S.open) { NC(0x6f61090ull, VEH, ((V3){ pitch_of(d) * .0174533f, 0.f, head_of(d) }), 2, 1); }
     } else if (nogv) { NC(N_GRAV, VEH, 1); nogv = 0; }
     if (f_vwater && !f_vfly) {
         static u8 o[32] __attribute__((aligned(32))); memset(o, 0, 32); V3 p = epos(VEHe); p.z += 2.f; int r = NI(N_WATERP, p, 1, o);

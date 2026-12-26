@@ -8,7 +8,7 @@ d = open(elf, "rb").read()
 shoff, = struct.unpack_from("<Q", d, 0x28)
 shentsize, shnum, shstrndx = struct.unpack_from("<HHH", d, 0x3A)
 secs = [struct.unpack_from("<IIQQQQIIQQ", d, shoff + i * shentsize) for i in range(shnum)]
-rel, total, cloth = [], None, None
+rel, total, cloth, fgm = [], None, None, 0
 for name, typ, flags, addr, off, size, link, info, align, entsize in secs:
     if typ == 4:  # SHT_RELA
         for k in range(0, size, 24):
@@ -23,12 +23,14 @@ for name, typ, flags, addr, off, size, link, info, align, entsize in secs:
             n = d[stroff + st_name:d.index(b"\0", stroff + st_name)]
             if n == b"__bss_end":
                 total = st_value
+            if n == b"g_fgm":
+                fgm = st_value
             if n == b"krm_cloth":
                 cloth = st_value
 if total is None:
     sys.exit("__bss_end absent")
 b = open(binf, "rb").read()
-L = ["/* genere depuis rt/krm_rt2.c (link -pie) par gen_rt2.py */", "#define KRM_RT2_TOTAL %#xu" % total, "#define KRM_RT2_CLOTH %#xu" % (cloth or 0),
+L = ["/* genere depuis rt/krm_rt2.c (link -pie) par gen_rt2.py */", "#define KRM_RT2_TOTAL %#xu" % total, "#define KRM_RT2_CLOTH %#xu" % (cloth or 0), "#define KRM_RT2_FGM %#xu" % fgm,
      "static const unsigned char KRM_RT2[%d] = {" % len(b)]
 for i in range(0, len(b), 32):
     L.append("  " + ",".join("0x%02x" % x for x in b[i:i + 32]) + ",")

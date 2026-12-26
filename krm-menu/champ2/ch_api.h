@@ -38,6 +38,8 @@ typedef struct {
     volatile uint32_t film_off;                  /* bit 0 : en-tete fige ; bits 8-9 : video choisie, 0 = alterner */
     volatile uint32_t film_us;                   /* journal : cout moyen d'une image du film (us) | 1 << 31 = film a l'ecran */
     volatile uint32_t pref;                      /* 1 << 16 | en-tete << 8 | couleurs : pose au depart par le chargeur, tenu par le menu */
+    volatile int *tl_req;                        /* pose du plugin Toile : 0 aucune, 1..14 */
+    float *tl_rot;                               /* corps penche : quaternion x y z w, repere du perso */
 } ch_state;
 typedef struct {                                 /* vue double tampon, reecrite a chaque tour de script */
     int open, n, sel, top, ncat, cat, theme, stars, rain; float hour;

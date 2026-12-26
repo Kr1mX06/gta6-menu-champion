@@ -111,16 +111,18 @@ static void sh_tick(int pg_ico, int pg_tex)             /* la texture choisie es
     if (sh_dir && sh_on != 2 && g_fr - sh_fr > 180) { NC(0x71195b0ull, sh_dir); sh_dir = 0; }
 }
 
+#include "ch_fil.h"
+
 /* ---- une fois par image du jeu ---- */
 static int lua_hud;                                      /* un plugin Lua affiche quelque chose */
 static u32 dr_seen = ~0u, dr_end; static u64 dr_t;
-static int dr_want(void) { return f_esp || sh_on || (f_hung && f_hbars) || lua_hud; }
+static int dr_want(void) { return rp_st || hk_see || f_esp || sh_on || (f_hung && f_hbars) || lua_hud; }
 /* deja dessine dans cette image ? meme tampon et nos fiches toujours dans la liste (le jeu la vide a chaque image) */
 static int dr_need(u32 ix, u64 t) { return dr_want() && ix < 2 && (ix != dr_seen || G32(DR_CNT(ix)) < dr_end || t - dr_t > 30000); }
 static void lua_draw(void);
 static void draw_pass(u32 ix, u64 t)
 {
     dr_seen = ix; dr_t = t; dr_ix = (int)ix; dr_org = -1; dr_left = 300;
-    hung_draw(); lua_draw(); if (sh_on) sh_draw(); else if (f_esp) esp_draw();
+    hk_draw(); rp_draw(); hung_draw(); lua_draw(); if (sh_on) sh_draw(); else if (f_esp) esp_draw();
     dr_end = G32(DR_CNT(ix));
 }

@@ -242,6 +242,7 @@ static void view_build(void)
 __attribute__((used)) const ch_viewd *ch_view(void) { return &g_vw[__atomic_load_n(&g_front, __ATOMIC_ACQUIRE)]; }
 
 /* ---- manette (thread jeu) ---- */
+static volatile int tl_seul;     /* lectures manette encore reservees a Toile : renouvele par tl_arme, s'eteint seul (pause, plugin arrete, voiture) */
 __attribute__((used)) int ch_pad(int h, void *data)
 {
     int rc = S.real_pad ? S.real_pad(h, data) : -1;
@@ -254,7 +255,9 @@ __attribute__((used)) int ch_pad(int h, void *data)
     else if (S.open) __atomic_or_fetch(&g_edge, pr, __ATOMIC_ACQ_REL);
     /* menu ouvert : croix directionnelle, L1/R1, croix, rond, carre pour le menu ; sticks, L2/R2, triangle restent au jeu */
     if (S.open) eat |= b & 0xecf0u;
+    int tp = tl_seul > 0; if (tp) { tl_seul--; eat |= b & 0x700u; }      /* Toile active : L1, L2, R2 sont a elle, le jeu ne vise pas, ne tire pas, n'ouvre pas la roue */
     eat &= b;                                            /* apres fermeture : touches cachees jusqu'au relachement */
+    if (tp || eat & 0x100u) d[8] = 0; if (tp || eat & 0x200u) d[9] = 0;
     if (S.open || eat) *(volatile u32 *)data = b & ~(eat | (S.open ? 0xecf0u : 0));
     return rc;
 }

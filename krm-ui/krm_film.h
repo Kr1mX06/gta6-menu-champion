@@ -6,6 +6,7 @@
  * API : kv_tick(buf, ...) 1 fois par image, puis kv_draw(ws, buf, emit) ; meme buf = KV_BUFSZ octets, alignes 32. */
 #pragma once
 #define KV_IX ((int)KG_M + 4)                 /* interieur du bandeau, sous le lisere */
+#define KV_IY ((int)(KG_M + KG_GY) + 4)
 #define KV_OW ((int)KG_PW - 8)
 #define KV_OH ((int)(KU_ART * KG) - 8)
 #define KV_R (46.f * KG - 4.f)
@@ -663,9 +664,6 @@ static void kv_draw(kg_ws *W, void *buf, kg_emit_fn emit, void *ectx)
 {
     static const uint8_t BY[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
     uint16_t (*px)[KV_SC + 1][4] = buf;
-    float rise = 1.f - kv_ss((KV.t - KV.topen) * .85f); int gh = 0; { const kf_glyph *g = k_glyph(KF_TITLE, 'H'); gh = g ? g->oy + g->h : 60; }
-    const int tx = (int)(31 * KG), top = KV_TB - gh + (int)(rise * 70.f);   /* le titre sort de l'eau a l'ouverture */
-    { const char *q = "CHAMPION"; float X = 0.f; for (int l = 0; l < 8; l++) { const kf_glyph *g = k_glyph(KF_TITLE, (uint8_t)q[l]); if (!g) return; g_kvt[l].g = g; g_kvt[l].gx = (int)(X + .5f) + g->ox; X += g->adv + 1.5f; } }
     const uint8_t *vid = g_kvid; if (!vid) kv_col(0, px[0][0]);
     for (int s = 0; s * KV_SC < KV_FW; s++) {
         int c0 = s * KV_SC, nc = KV_FW - c0 < KV_SC ? KV_FW - c0 : KV_SC, xa = c0 * 2, xb = xa + nc * 2;
@@ -694,20 +692,29 @@ static void kv_draw(kg_ws *W, void *buf, kg_emit_fn emit, void *ectx)
             }
             KV_T(6)
             if (!vid && KB.on && Y > 58 && Y < 101) kv_banner(row, xa, xb, Y);
-            if (xa < tx + 420) {
-                if (Y < KV_TB) {   /* ombre, tranche en relief, face */
-                    kv_glyphs(row, xa, xb, tx + 8, Y - top - 8, 0, .30f, Y, 8);
-                    for (int k = 4; k > 0; k -= 2) kv_glyphs(row, xa, xb, tx + k, Y - top - k, k > 2 ? 0 : 3, 1.f, Y, k);
-                    kv_glyphs(row, xa, xb, tx, Y - top, 1, 1.f, Y, -1);
-                } else if (!vid && KV.sea > .02f) {   /* reflet dans l'eau */
-                    int d = Y - KV_TB; float wob = (kv_n(Y * .16f - KV.t * 1.6f, KV.t * .8f) - .5f) * (2.f + d * .22f);
-                    kv_glyphs(row, xa, xb, tx + wob * 2.f, KV_TB - 1 - top - (int)(d * 1.12f + wob), 1, KV.sea * .55f * (1.f - d / 68.f > 0.f ? 1.f - d / 68.f : 0.f), 0, -1);
-                }
-            }
             KV_T(7)
-            kv_over(W, Y + KV_IX, KV_IX + a, KV_IX + b);
-            emit(ectx, KV_IX + a, Y + KV_IX, b - a, W->row + (KV_IX + a) * 4);
+            kv_over(W, Y + KV_IY, KV_IX + a, KV_IX + b);
+            emit(ectx, KV_IX + a, Y + KV_IY, b - a, W->row + (KV_IX + a) * 4);
             KV_T(8)
         }
     }
+}
+/* titre CHAMPION hors de la video, dans sa bande : relief, montee a l'ouverture et drapeau qui balaie, fond transparent. Y et X dans la boite */
+static __attribute__((noinline, minsize)) void kv_title(kg_ws *W, kg_emit_fn emit, void *ectx)
+{
+    float X = 0.f; const float sw = KV.sweep; const char *q = "CHAMPION";
+    for (int l = 0; l < 8; l++) { const kf_glyph *g = k_glyph(KF_TITLE, (uint8_t)q[l]); if (!g) return; g_kvt[l].g = g; g_kvt[l].gx = (int)(X + .5f) + g->ox; X += g->adv + KT_SP; }
+    const int tx = KT_TX, top = KT_TOP + (int)((1.f - kv_ss((KV.t - KV.topen) * .85f)) * 110.f);
+    memset(g_kvf, 0, sizeof g_kvf); KV.sweep = sw * 1.35f + tx / 420.f;
+    for (int Y = 0; Y < KT_H; Y++) {
+        memset(W->row, 0, KT_W * 8);
+        for (int xa = 0; xa < KT_W; xa += KV_SC * 2) {
+            const int xb = xa + KV_SC * 2 < KT_W ? xa + KV_SC * 2 : KT_W; uint16_t *r = W->row + xa * 4;
+            kv_glyphs(r, xa, xb, tx + 8, Y - top - 8, 0, .30f, Y + 20, 8);
+            for (int k = 4; k > 0; k -= 2) kv_glyphs(r, xa, xb, tx + k, Y - top - k, k > 2 ? 0 : 3, 1.f, Y + 20, k);
+            kv_glyphs(r, xa, xb, tx, Y - top, 1, 1.f, Y + 20, -1);
+        }
+        emit(ectx, 0, Y, KT_W, W->row);
+    }
+    KV.sweep = sw;
 }

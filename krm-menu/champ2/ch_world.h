@@ -14,6 +14,7 @@ static int drv(void) { return ok(VEH) && VEHe; }
 /* camera rendue */
 static V3 cam_dir(void) { V3 f = { GF(0xdc26980), GF(0xdc26984), GF(0xdc26988) }; if (vdot(f, f) < .5f) { u32 c = G32(0xeab6fe8); if (c > 1) c = 0; u64 m = 0xe0c8430ull + c * 0x730; f = ((V3){ -GF(m), -GF(m + 4), -GF(m + 8) }); } return vnorm(f); }
 static V3 cam_pos(void) { return NV(N_CAMPOS); }
+static V3 los_n;            /* normale du dernier mur touche */
 static int los(V3 a, V3 b, int fl, H ign, V3 *hit, H *ent)
 {
     static u8 bp[4][32] __attribute__((aligned(32)));
@@ -22,6 +23,7 @@ static int los(V3 a, V3 b, int fl, H ign, V3 *hit, H *ent)
     if (r != 2 || !*(u32 *)bp[0]) return 0;
     if (hit) *hit = ((V3){ ((float *)bp[1])[0], ((float *)bp[1])[1], ((float *)bp[1])[2] });
     if (ent) *ent = *(H *)bp[3];
+    los_n = ((V3){ ((float *)bp[2])[0], ((float *)bp[2])[1], ((float *)bp[2])[2] });
     return 1;
 }
 static int aim(V3 *hit, H *ent) { V3 c = cam_pos(), d = cam_dir(); if (los(vadd(c, vmul(d, .5f)), vadd(c, vmul(d, 300.f)), 0x1f, ME, hit, ent)) return 1; *hit = vadd(c, vmul(d, 120.f)); if (ent) *ent = (H){ 0, 0 }; return 0; }
@@ -39,8 +41,8 @@ static int objective(V3 *p)
 }
 
 /* ---- file d'apparition de vehicules ---- */
-static int c_inside = 1, c_replace = 1, c_max = 0;
-static struct { int st, fr, gun, wt; u64 key; V3 dir; float dist; u32 nold; } vs;
+static int c_inside = 0, c_replace = 1, c_max = 0;
+static struct { int st, fr, gun, wt; u64 key; V3 dir; float dist; u32 nold; int av; } vs;
 static u8 vs_old[4096]; static H vs_last, vs_gun[12]; static int vs_gn;
 /* DELETE_PED (0x7033b20) n'efface que les personnages inscrits au script en cours : les notres (cree par 0x57a8970) ne le sont pas, il ne faisait donc rien
  * et les doubles, gardes et zombies restaient. On appelle la fonction qu'il appelle ensuite (0x2cd2150), comme _DELETE_ENTITY_DEFERRED (0x6f6cadf), sous le meme verrou. */
@@ -66,14 +68,14 @@ static void spawn_tick(void)
         static u8 pr[0xb0] __attribute__((aligned(32))), z[0x60] __attribute__((aligned(32))); static u32 sta[4];
         memset(pr, 0, sizeof pr); memset(z, 0, sizeof z); sta[0] = 0;
         V3 f = efwd(MEe), p = MP; float hd = head_of(f);
-        if (vs.gun) { p = vadd(cam_pos(), vmul(vs.dir, 6.f)); hd = head_of(vs.dir); } else { f.z = 0; f = vnorm(f); p = vadd(p, vmul(f, vs.dist)); p.z -= .9f; }
+        if (vs.gun) { p = vadd(cam_pos(), vmul(vs.dir, 6.f)); hd = head_of(vs.dir); } else { f.z = 0; f = vnorm(f); if (vs.dist < 9.f && !vs.av) p = vadd(p, vadd(f, (V3){ f.y * 3.f, -f.x * 3.f, 0 })); else p = vadd(p, vmul(f, vs.dist)); p.z -= .9f; }   /* a cote, sinon devant */
         *(u64 *)pr = vs.key; *(i32 *)(pr + 0x1c) = -1; memcpy(pr + 0x20, &p, 12); *(float *)(pr + 0x30) = hd;
         pr[0x3a] = 1; pr[0x45] = 1; *(float *)(pr + 0x54) = 3.f;
         if (!vs.fr && !vs.gun && c_replace && veh_del(vs_last)) vs_last = (H){ 0, 0 };
         for (u32 i = 0; i < n; i++) vs_old[i] = (u8)(!((~fl[i]) & 0x1ffff));
         int r = FC(int, 0x71dd370ull, void *, void *, void *)(pr, z, sta);
         if (sta[0] == 1) { if (++vs.fr > 300) { vs.st = 0; NC(0x70d6590ull, vs.key, 0); bad("Véhicule pas chargé"); } return; }
-        if (sta[0] != 5 || r == -1) { vs.st = 0; NC(0x70d6590ull, vs.key, 0); bad("Pas de place ici"); return; }
+        if (sta[0] != 5 || r == -1) { if (!vs.gun && vs.dist < 9.f && !vs.av) { vs.av = 1; return; } vs.st = 0; NC(0x70d6590ull, vs.key, 0); bad("Pas de place ici"); return; }
         vs.st = 2; vs.wt = 0; return;
     }
     u8 *b = *(u8 **)P; u32 sz = *(u32 *)(P + 8); u8 *hit = 0;

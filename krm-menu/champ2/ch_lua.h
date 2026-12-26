@@ -32,7 +32,8 @@ static int lb_run(const lb_cmd *c, u64 *r)
         ncx(a[0]); r[0] = nR[0]; r[1] = nR[1]; return 1; }
     case LB_TP: { V3 p = { lb_f(a[0]), lb_f(a[1]), lb_f(a[2]) }; if (tp.st || !(f_abs(p.x) < 16000.f && f_abs(p.y) < 16000.f && p.z > -200.f && p.z < 4000.f)) return 0; tp_go(p, head_of(efwd(MEe)), a[3] == 2, a[3] ? p.z + 60.f : p.z + 2.f); return 1; }
     case LB_CAR: for (int k = 0; k < NEL(D_VEH); k++) if (D_VEH[k].k == a[0] || (D_VEH[k].t && lb_h(DT(D_VEH[k].t)) == a[0])) { a_spawn(k); return 1; } return 0;
-    case LB_VEL: { V3 v = { lb_f(a[0]), lb_f(a[1]), lb_f(a[2]) }; if (!(vdot(v, v) < 22500.f)) return 0; H h = me_veh_or_ped(); if (a[3]) v = vadd(v, vel_of(h)); vel_set(h, v); return 1; }
+    case LB_ROPE: if (a[3] == 2) { hk_on = g_now; return 1; } if (a[3]) { V3 p = { lb_f(a[0]), lb_f(a[1]), lb_f(a[2]) }; if (!(dist(p, MP) < 200.f)) return 0; rp_set(p); } else rp_off(); return 1;
+    case LB_VEL: { V3 v = { lb_f(a[0]), lb_f(a[1]), lb_f(a[2]) }; if (!(vdot(v, v) < 22500.f)) return 0; H h = me_veh_or_ped(); if (a[3]) v = vadd(v, vel_of(h)); else if (c_toile && !drv()) tl_hold(v); vel_set(h, v); return 1; }
     case LB_BOOM: { V3 p = { lb_f(a[0]), lb_f(a[1]), lb_f(a[2]) }; if (!(dist(p, MP) < 600.f)) return 0; boom(p, (int)(a[3] % 70), .4f); return 1; }
     case LB_SND: snd((int)(a[0] % NEL(D_SND))); return 1;
     }
@@ -48,9 +49,12 @@ __attribute__((unused)) static void lua_tick(void)
         int n = D->ncmd > LB_NCMD ? LB_NCMD : (int)D->ncmd; for (int k = 0; k < 8 && next < n; k++, next++) { lb_res *r = &U->res[next]; r->id = D->c[next].id; r->r[0] = r->r[1] = 0; r->ok = (u32)lb_run(&D->c[next], r->r); }
         if (next >= n) { next = 0; __atomic_store_n(&U->done, seq, __ATOMIC_RELEASE); }
     }
-    U->btn = S.btn; U->lx = S.lx; U->ly = S.ly; U->rx = S.rx; U->ry = S.ry; U->l2 = S.l2; U->r2 = S.r2;
+    static u32 b0, nl; u32 ap = S.btn & ~b0 & 0x300; if (ap && !S.open && !drv()) {       /* R2 ou L2 : point vise a l'image meme de l'appui ; L2 compte dans ahit >> 8 */
+        V3 c = cam_pos(), d = cam_dir(), a = vadd(c, vmul(d, .5f)), h = vadd(c, vmul(d, 120.f)); U->ahit = (u32)los(a, h, 0x13, ME, &h, 0); if (hk_have()) { h = hk_p; U->ahit = 1; } if (ap & 0x100) nl++; U->ahit = !!U->ahit | nl << 8; U->ax = h.x; U->ay = h.y; U->az = h.z; if (ap & 0x200) U->z0++;
+    }
+    b0 = S.btn; U->btn = S.btn; U->lx = S.lx; U->ly = S.ly; U->rx = S.rx; U->ry = S.ry; U->l2 = S.l2; U->r2 = S.r2;
     if (neuf || g_fr % 2 == 0) {
-        u8 *e = drv() ? VEHe : MEe; U->px = MP.x; U->py = MP.y; U->pz = MP.z; U->head = head_of(efwd(e)) * 57.29578f; U->vx = MV.x; U->vy = MV.y; U->vz = MV.z; U->food = hg_food; U->drink = hg_drink; U->veh = drv() ? ekey(VEHe) : 0; U->us = g_now;
+        u8 *e = drv() ? VEHe : MEe; U->px = MP.x; U->py = MP.y; U->pz = MP.z; U->head = head_of(efwd(e)) * 57.29578f; V3 rv = tl_left ? tl_r : MV; U->vx = rv.x; U->vy = rv.y; U->vz = rv.z; U->food = hg_food; U->drink = hg_drink; U->veh = drv() ? ekey(VEHe) : 0; U->us = g_now;
         if (neuf || g_fr % 6 == 0) {
             float ag = NF(N_HAG, me_veh_or_ped(), 0); U->hag = ag; U->hp = NI(N_HP, ME); U->hpmax = NI(N_MAXHP, ME); U->stars = NI(N_WGET, ME); U->hour = G32(0xe0ec6e0ull); U->min = G32(0xe0ec6e4ull); U->weap = w_cur();
             U->fl = LF_PLAYER | (drv() ? LF_VEH : 0) | (NB(0x6f5b5b0ull, ME) ? LF_DEAD : 0) | (S.open ? LF_MENU : 0) | (S.nc_flag && *S.nc_flag ? LF_NOCLIP : 0) | (ag > 2.2f ? LF_AIR : 0) | (NB(N_SWIM, ME) ? LF_SWIM : 0);

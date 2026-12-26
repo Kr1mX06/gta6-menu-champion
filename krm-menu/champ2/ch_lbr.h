@@ -7,7 +7,7 @@
 #define LB_NCMD 24
 #define LB_NHUD 96
 #define LB_NPL 12
-enum { LB_ROW = 1, LB_NAT, LB_TP, LB_CAR, LB_VEL, LB_BOOM, LB_SND };   /* ordres */
+enum { LB_ROW = 1, LB_NAT, LB_TP, LB_CAR, LB_VEL, LB_BOOM, LB_SND, LB_ROPE };   /* ordres */
 enum { LB_CROSS, LB_SET, LB_GET };                                    /* LB_ROW : a[2] */
 #define LB_WHO 0x4b524d57484full    /* cellules (LB_WHO, 1) = joueur, (LB_WHO, 2) = vehicule : remplacees dans le jeu */
 enum { LF_VEH = 1, LF_DEAD = 2, LF_MENU = 4, LF_NOCLIP = 8, LF_AIR = 16, LF_PLAYER = 32, LF_SWIM = 64 };
@@ -19,6 +19,7 @@ typedef struct {
     uint32_t magic, frame, done, scan, stop; uint8_t tog[LB_NPL];     /* tog, scan, stop : compteurs, +1 a chaque appui */
     uint32_t fl, btn; uint8_t lx, ly, rx, ry, l2, r2, z0, z1;
     float px, py, pz, head, vx, vy, vz, hag, food, drink; int32_t hp, hpmax, stars, hour, min; uint32_t weap; uint64_t veh, us;
+    float ax, ay, az; uint32_t ahit;                                  /* point vise au dernier appui sur R2 (z0 : compteur d'appuis) ; ahit : 1 = du solide */
     lb_res res[LB_NCMD];
 } lb_up;
 typedef struct {

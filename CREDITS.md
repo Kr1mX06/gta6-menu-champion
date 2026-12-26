@@ -14,6 +14,8 @@ Le menu CHAMPION : l'idée, les choix, les réglages, les essais en jeu et les p
 | Carte de 6 829 natives PS5 (noms : ragetools) | 18/12/2026 |
 | Portage de Homestead sur PS5 | 18/12/2026 |
 | Portage de Rent Mod sur PS5, Mon double | 22/12/2026 |
+| Toile et vraies voitures dans le menu | 24/12/2026 |
+| Oppressor MK2, titre animé, menu version 17 | 24 et 25/12/2026 |
 
 ## GTA VI
 
@@ -54,6 +56,6 @@ Textes des licences : dossier `licences/`.
 
 ## Marques
 
-GTA : Rockstar Games. Écussons du fond (`krm-ui/krm_motif.h`) : Paris Saint-Germain et UEFA. Projet de fan, sans lien avec eux.
+GTA, Oppressor : Rockstar Games. Écussons du fond (`krm-ui/krm_motif.h`) : Paris Saint-Germain et UEFA. Projet de fan, sans lien avec eux.
 
 Un oubli ou une erreur : dis-le, ce sera corrigé.

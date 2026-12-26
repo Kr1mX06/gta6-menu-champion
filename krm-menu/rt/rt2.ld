@@ -18,7 +18,7 @@ SECTIONS
     .gnu.hash : { *(.gnu.hash) }
     . = ALIGN(4096);
     __bss_start = .;
-    .bss : { *(.bss .bss.* COMMON) }
+    .bss : { *(.bss.0pile) *(.bss .bss.* COMMON) }
     __bss_end = .;
     /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) }
 }

@@ -4,6 +4,7 @@
  * Squelette joueur (RE 2026-12-16, krm_peek.c) : state = [[T + 0x10 + 8*slot] + 0x60], T = [ped+0xd8], slot = [T+0xC0+idx], idx = [0xea7d9f0].
  * Version 1 : pose de repos = bind (pas idle vivant), pas de sol, pas de fermeture boucle, pas vetements/expressions. */
 #include "krm_emo_list.h"
+#include "krm_toile_seg.h"   /* poses de balancement (plugin Toile) : clip TL_CLIP, juste apres les 118 danses */
 #ifdef KRM_CHAMPC   /* temoins de plantage (1er essai CHAMPION) : 4 octets lus par le chargeur : [0] script/roue [1] pose joueur [2] pose PNJ [3] son */
 #define PS_CR(k, v) (((volatile uint8_t *)&IMP.rent_pad)[k] = (uint8_t)(v))
 #else
@@ -12,10 +13,10 @@
 /* clip courant : krm_load5 (resident) copie clip i de emotes.bin dans ps_cbuf (IMP.emo) sur demande IMP.emo_req = i+1 -> emo_have
  * (GTA refuse mmap > 1 Mo : 118 clips 9 Mo restent cote loader) ; pclip_t rempli par ps_play (thread script) avant ps_on */
 static uint8_t ps_cbuf[0x31200] __attribute__((aligned(16)));   /* clip max emotes.bin 201168 o (0x311d0) */
-static pclip_t ps_pc[EMO_N];
+static pclip_t ps_pc[EMO_N + 1];
 static const pclip_t *ps_clip_load(int i)
 {
-    if (i < 0 || i >= EMO_N || IMP.emo_have != (uint32_t)i + 1) return 0;
+    if (i < 0 || i > TL_CLIP || IMP.emo_have != (uint32_t)i + 1) return 0;
     const uint8_t *c = ps_cbuf, *B = c;
     pclip_t *p = &ps_pc[i];
     p->fps = *(const float *)c; p->frames = *(const uint16_t *)(c + 4); p->loop_start = *(const uint16_t *)(c + 6);
@@ -413,6 +414,116 @@ static pq ps_read_q(const float *fr, int idx, pq bind)
     return q_norm((pq){ fr[idx], fr[idx + 1], fr[idx + 2], fr[idx + 3] });
 }
 
+/* TOILE : le clip TL_CLIP donne une pose visee ; le corps y va par des ressorts (un par os, bassin d'abord, mains et pieds en retard),
+ * tire par la force ressentie, puis mains sur la toile ou mains et pieds sur le mur. Sous verrou ps_busy. */
+#define TL_BONES 66
+#ifndef TLJ_W
+#define TLJ_W .62f     /* jambes en l'air : raideur, prise a la force, amorti, angle max, elan du corps */
+#define TLJ_K 2.f
+#define TLJ_A .8f
+#define TLJ_L .75f
+#define TLJ_E .2f
+#endif
+#define TL_PETIT __attribute__((noinline, minsize))      /* runtime limite a 1 Mo */
+static volatile int g_tl_n;       /* 1..TL_N */
+/* ecrit par le menu, repere du perso (x droite, y devant, z haut) : 0-3 corps penche, 4-6 force ressentie, 7 phase, 8-10 direction de la toile, 11 poids de la main (< 0 : gauche),
+ * 12 mur, 13-16 distance du mur (main g, main d, pied g, pied d) ; rendu : 18-20 main qui tient la toile */
+static float g_tl_rot[24] = { 0, 0, 0, 1 };
+TL_PETIT static void tl_turn(pq *d, int a, int b, pq q) { for (int e = a; e <= b; e++) d[e] = q_mul(q, d[e]); }
+TL_PETIT static pv tl_ax(pq q) { return q_rot(q, (pv){ 1, 0, 0 }); }
+TL_PETIT static pv tl_ay(pq q) { return q_rot(q, (pv){ 0, 1, 0 }); }
+TL_PETIT static void tl_step(pq *s, pv *v, pq g, float w, float h, float am)      /* ressort : va vers g sans jamais changer de vitesse d'un coup */
+{
+    pq e = q_mul(g, q_conj(*s)); float k = (e.w < 0.f ? -2.f : 2.f) * w * w * h, c = 1.f / (1.f + am * w * h);
+    *v = v_mul(v_add(*v, (pv){ e.x * k, e.y * k, e.z * k }), c);
+    pq r = q_mul((pq){ v->x * h * .5f, v->y * h * .5f, v->z * h * .5f, 0 }, *s); *s = q_norm((pq){ s->x + r.x, s->y + r.y, s->z + r.z, s->w + r.w });
+}
+TL_PETIT static void tl_limb(pq *d, int a, int b, float l1, float l2, float sg, pv L)      /* 2 os + charniere : bout du membre en L */
+{
+    float m = v_len(L), x = (l1 + l2) * .985f; if (m < .2f) return; if (m > x) { L = v_mul(L, x / m); m = x; }
+    float c = (m * m - l1 * l1 - l2 * l2) / (2.f * l1 * l2); if (c < -.9f) c = -.9f;
+    pv X = tl_ax(d[a]), n = v_add(v_mul(X, c), v_mul(tl_ay(d[a]), sg * sqrtf(1.f - c * c)));
+    tl_turn(d, a + 1, b, q_from_to(tl_ax(d[a + 1]), n)); tl_turn(d, a, b, q_from_to(v_norm(v_add(v_mul(X, l1), v_mul(n, l2))), v_mul(L, 1.f / m)));
+}
+TL_PETIT static void tl_sample(const pclip_t *c, float t, pq *dl, pv *off)
+{
+    static pq st[TL_BONES], tg[TL_BONES]; static pv om[TL_BONES], ost;
+    static int cur, gen = -1; static float t0, tv;
+    const float *G = g_tl_rot, K = 1.f / 32767.f; int n = g_tl_n;
+    if (n < 1 || n > TL_N) n = cur > 0 ? cur : 1;
+    int neuf = gen != ps_gen;     /* 1re image : le fondu d'entree du moteur suffit */
+    if (neuf || n != cur) { t0 = t; cur = n; gen = ps_gen; }
+    float u = t - t0, m = (float)TL_SEG[n - 1].n, fp = (u < 0.f ? 0.f : u) * c->fps, ph = G[7];
+    int loop = TL_SEG[n - 1].loop, s = TL_SEG[n - 1].start;
+    if (!(ph > 0.f && ph < 1.f)) ph = 0.f;
+    if (loop == 2) fp = ph * (m - 1.f); else if (loop == 3) fp = ph * m;      /* 2 : suit le balancement ; 3 : suit la distance parcourue */
+    if (loop & 1) fp -= floorf(fp / m) * m; else if (fp > m - 1.f) fp = m - 1.f;
+    int f0 = (int)fp; if (f0 >= (int)m) f0 = (int)m - 1;
+    int f1 = f0 + 1 < (int)m ? f0 + 1 : loop & 1 ? 0 : f0;
+    float a = fp - (float)f0, dt = neuf ? 0.f : t - tv; tv = t;
+    const int16_t *q0 = c->q + (size_t)(s + f0) * TL_BONES * 4, *q1 = c->q + (size_t)(s + f1) * TL_BONES * 4;
+    const float *o0 = c->off + (s + f0) * 3, *o1 = c->off + (s + f1) * 3;
+    for (int e = 0; e < TL_BONES; e++, q0 += 4, q1 += 4)
+        tg[e] = q_nlerp((pq){ q0[0] * K, q0[1] * K, q0[2] * K, q0[3] * K }, (pq){ q1[0] * K, q1[1] * K, q1[2] * K, q1[3] * K }, a);
+    pv o = { o0[0] + (o1[0] - o0[0]) * a, o0[1] + (o1[1] - o0[1]) * a, o0[2] + (o1[2] - o0[2]) * a }, F = { G[4], G[5], G[6] };
+    pq R = q_norm((pq){ G[0], G[1], G[2], G[3] }), P = q_mul(R, tg[0]), Pc = q_conj(P);
+    if (!(dt > 0.f)) dt = 0.f; if (dt > .06f) dt = .06f;
+    float dou = u < .4f ? .5f + u * 1.25f : 1.f;      /* nouveau mouvement : le corps y glisse, puis se raffermit */
+    int sub = 1 + (int)(dt * 125.f); float h = dt / (float)sub;
+    for (int e = 0; e < TL_BONES; e++) {
+        int r = e >= 39 ? e - 27 : e;                                                    /* cote droit = memes reglages */
+        if (r > 15 && r < 35) continue;                                                  /* doigts : suivent la main */
+        /* raideur, prise a la force, retard de rotation */
+        float w = !e ? 24.f : r < 9 ? 21.f : r < 12 ? 15.f : r == 12 ? 18.f : r == 13 ? 15.f : r == 14 ? 13.f : r == 15 ? 11.f : r == 35 ? 15.f : r == 36 ? 12.f : 10.f;
+        float k = r < 9 ? 0.f : r < 12 ? .08f : r == 12 ? .04f : r == 13 ? .26f : r < 16 ? .4f : r == 35 ? .16f : .32f;
+        float am = 1.5f, lim = .45f, el = .12f;
+        if (r >= 35 && n != 3 && n != 7 && n != 8) { w *= TLJ_W; k *= TLJ_K; am = TLJ_A; lim = TLJ_L; el = TLJ_E; }      /* en l'air : jambes relachees, elles pendent et continuent sur leur elan */
+        pq g = q_mul(R, tg[e]);
+        if (e) {
+            pv x = v_sub(v_mul(v_cross(tl_ax(g), F), k), v_mul(om[0], k * el)); float l = v_len(x); if (l > lim) x = v_mul(x, lim / l);
+            if (r == 35 || r == 36) x = v_add(x, v_mul(tl_ax(R), G[e == 35 ? 17 : e == 36 ? 21 : e - 40]));      /* balancement propre a chaque jambe, donne par le menu */
+            g = q_mul(Pc, q_mul(q_norm((pq){ x.x * .5f, x.y * .5f, x.z * .5f, 1 }), g));
+        }
+        if (neuf) { st[e] = g; om[e] = (pv){ 0, 0, 0 }; }
+        else if (dt > 0.f) for (int i = 0; i < sub; i++) tl_step(&st[e], &om[e], g, w * dou, h, am);
+        dl[e] = e ? q_mul(st[0], st[e]) : st[0];
+    }
+    ost = neuf ? o : v_add(ost, v_mul(v_sub(o, ost), dt * 14.f / (1.f + dt * 14.f)));
+    static pq co[8]; pq av[8]; static const uint8_t CB[4] = { 13, 40, 35, 62 };           /* corrections (charnieres, mur, toile) : appliquees en douceur */
+    for (int i = 0; i < 2; i++) {                                                        /* i : 0 gauche, 1 droite */
+        int b = i ? 40 : 13, j = i ? 62 : 35;
+        pq w = q_mul(dl[b + 2], q_conj(tg[b + 2])); for (int e = b + 3; e < b + 22; e++) dl[e] = q_mul(w, tg[e]);
+        av[i * 2] = dl[b]; av[i * 2 + 1] = dl[b + 1]; av[i * 2 + 4] = dl[j]; av[i * 2 + 5] = dl[j + 1];
+        for (int z = 0; z < 2; z++) {                                                    /* coude et genou ne plient que d'un cote */
+            int q = z ? j : b; float sg = z ? -1.f : 1.f; pv y = tl_ay(dl[q]), x = tl_ax(dl[q + 1]); float f = v_dot(x, y) * sg;
+            if (f < .03f) tl_turn(dl, q + 1, z ? j + 3 : b + 21, q_from_to(x, v_norm(v_add(x, v_mul(y, sg * (.03f - f))))));
+        }
+    }
+    pv T = v_mul(tl_ax(dl[1]), .08f); for (int e = 2; e < 9; e++) T = v_add(T, v_mul(tl_ax(dl[e]), .06f));      /* haut du dos, depuis le bassin */
+    if (G[12] > 0.f) {                                                                   /* mur : chaque main, chaque pied va le toucher, et le quitte pendant qu'il avance */
+        pv W = q_rot(R, (pv){ 0, 1, 0 });
+        for (int i = 0; i < 4; i++) {
+            int bras = i < 2, q = bras ? (i ? 40 : 13) : i == 3 ? 62 : 35; float l1 = bras ? .28f : .45f, l2 = bras ? .25f : .42f, D = G[13 + i], q2 = i == 1 || i == 2 ? ph * 2.f - 1.f : ph * 2.f;
+            if (!(D > .1f && D < 1.1f)) continue;
+            if (q2 > 0.f && q2 < 1.f) D -= .7f * q2 * (1.f - q2);
+            pv L = v_add(v_mul(tl_ax(dl[q]), l1), v_mul(tl_ax(dl[q + 1]), l2)); float d = D - .07f - v_dot(L, W) - (bras ? v_dot(T, W) : 0.f);
+            tl_limb(dl, q, bras ? q + 21 : q + 3, l1, l2, bras ? 1.f : -1.f, v_add(L, v_mul(W, d)));
+        }
+    }
+    int b = G[11] < 0.f ? 13 : 40; pv A = v_add(v_mul(tl_ax(dl[b]), .28f), v_mul(tl_ax(dl[b + 1]), .25f)), U = { G[8], G[9], G[10] }; float q = G[11] < 0.f ? -G[11] : G[11];
+    if (q > .01f && v_dot(U, U) > .5f) {                                                 /* le bras qui tient reste dans l'axe de la toile */
+        pv N = v_norm(A); float f = (v_dot(N, U) + .5f) * 2.f; q *= f < 0.f ? 0.f : f > 1.f ? 1.f : f; tl_turn(dl, b, b + 21, q_nlerp((pq){ 0, 0, 0, 1 }, q_from_to(N, U), q > 1.f ? 1.f : q));
+    }
+    for (int i = 0; i < 4; i++) {
+        int e = CB[i], f = e + (i < 2 ? 21 : 3); pq x = q_mul(dl[e], q_conj(av[i * 2])), y = q_mul(dl[e + 1], q_conj(av[i * 2 + 1])), z = q_conj(y);
+        pq *p = &co[i * 2]; float r = neuf ? 1.f : dt * 16.f / (1.f + dt * 16.f); p[0] = q_nlerp(p[0], x, r); p[1] = q_nlerp(p[1], y, r);
+        dl[e] = q_mul(p[0], av[i * 2]); tl_turn(dl, e + 1, f, q_mul(p[1], z));
+    }
+    A = v_add(v_mul(tl_ax(dl[b]), .28f), v_mul(tl_ax(dl[b + 1]), .25f));
+    A = v_add(v_add(A, v_mul(tl_ax(dl[b + 2]), .1f)), v_add(T, v_mul(tl_ax(dl[b - 1]), .15f))); g_tl_rot[18] = A.x; g_tl_rot[19] = A.y; g_tl_rot[20] = A.z;
+    *off = q_rot(R, ost);
+}
+
 /* un appel eval_pose du joueur : ecrit rotations (+ position corps) du clip dans frame, poids w */
 #define PSB(b) ps_brot[ps_c->map ? ps_c->map[b] : (b)]
 #define PSP(b) ps_bpos[ps_c->map ? ps_c->map[b] : (b)]
@@ -435,7 +546,8 @@ static void ps_apply(uint64_t st, float *fr, const uint8_t *rec, const ps_ri_t *
     pv off = { o0[0] + (o1[0] - o0[0]) * a, o0[1] + (o1[1] - o0[1]) * a, o0[2] + (o1[2] - o0[2]) * a };
     static pq dl[128];
     const float K = 1.f / 32767.f;
-    for (int e = 0; e < c->nb; e++)
+    if (c == &ps_pc[TL_CLIP]) tl_sample(c, t, dl, &off);
+    else for (int e = 0; e < c->nb; e++)
         dl[e] = q_nlerp((pq){ q0[4 * e] * K, q0[4 * e + 1] * K, q0[4 * e + 2] * K, q0[4 * e + 3] * K },
                         (pq){ q1[4 * e] * K, q1[4 * e + 1] * K, q1[4 * e + 2] * K, q1[4 * e + 3] * K }, a);
     pq live_root = PSB(0);
@@ -549,9 +661,9 @@ static int ps_npc_ok(uint64_t st)
 static void ps_pass(uint64_t st, float *fr, uint8_t *rec, int expr, uint32_t fb)   /* expr : 0 pose, 1 expressions, 2 tissu, 3 pose rapide (PNJ loin/foule) */
 {
     if (expr == 3 && st == ps_state) return;
-    if (!(ps_on && IMP.enabled && (st == ps_state || ps_npc_ok(st)) && ps_ok((uint64_t)(uintptr_t)fr) && !((uintptr_t)fr & 15) && ps_ok((uint64_t)(uintptr_t)rec))) { if (expr) ps_dbg[6] |= 1 << 8; return; }
+    if (!(ps_on && IMP.enabled && (st == ps_state || (ps_clip != TL_CLIP && ps_npc_ok(st))) && ps_ok((uint64_t)(uintptr_t)fr) && !((uintptr_t)fr & 15) && ps_ok((uint64_t)(uintptr_t)rec))) { if (expr) ps_dbg[6] |= 1 << 8; return; }
     int cl = ps_clip, gen = ps_gen;
-    if (cl < 0 || cl >= EMO_N || !ps_pc[cl].frames || IMP.emo_have != (uint32_t)cl + 1) return;
+    if (cl < 0 || cl > TL_CLIP || (cl == TL_CLIP && (ps_pc[cl].nb != TL_BONES || ps_pc[cl].frames != TL_FRAMES)) || !ps_pc[cl].frames || IMP.emo_have != (uint32_t)cl + 1) return;
     const pclip_t *c = &ps_pc[cl];
     for (int sp = 0; __atomic_exchange_n(&ps_busy, 1, __ATOMIC_ACQUIRE); sp++) { if (sp > 300000) { ps_dbg[11]++; return; } __builtin_ia32_pause(); }   /* preparation + application sous meme verrou ; attente courte (PNJ en parallele) */
     if (st != ps_state) {   /* PNJ : contexte [1], prepare sur son squelette (meme clip, meme horloge) */

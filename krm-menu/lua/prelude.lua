@@ -57,6 +57,7 @@ function P.stars() return S.stars end
 function P.food() return S.food end
 function P.drink() return S.drink end
 function P.weapon() return S.weap end
+function P.aim() return S.r2n, S.ax, S.ay, S.az, S.ahit % 2 == 1, S.ahit // 256 end   -- nombre d'appuis sur R2, point visé au dernier appui, vrai si c'est du solide, nombre d'appuis sur L2
 function P.dead() return S.dead end
 function P.in_vehicle() return S.veh end
 function P.in_air() return S.air end
@@ -72,6 +73,8 @@ function V.spawn(name) C.car(name) end
 function W.hour() return S.hour end
 function W.minute() return S.min end
 function W.explode(x, y, z, kind) C.f3(6, x, y, z, kind or 0) end
+function W.rope(x, y, z) C.f3(8, x or 0, y or 0, z or 0, x and 1 or 0) end   -- toile : de la main du joueur à ce point ; sans rien : décrochée
+function W.hooks() C.f3(8, 0, 0, 0, 2) end   -- crochets de toile sur les murs visés, pendant 1,5 s : à redemander
 function W.sound(i) C.snd(floor(i or 3)) end
 
 -- manette

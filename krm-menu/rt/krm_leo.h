@@ -68,7 +68,7 @@ static void champ_link(void)      /* 1er tour de script : donne au menu ce que l
     if (C->magic != CH2_MAGIC) return;
     C->nc_flag = (int *)&FLAG; C->nc_speed = &f_ncspeed;
     C->ext_n = ext_n; C->ext_get = ext_get; C->bank = rt_bank;
-    C->em_n = EMO_N; C->em_name = em_name; C->em_req = &g_em_req; C->em_play = &g_em_play;
+    C->em_n = EMO_N; C->em_name = em_name; C->em_req = &g_em_req; C->em_play = &g_em_play; C->tl_req = &g_tl_req; C->tl_rot = g_tl_rot;
     C->hs_n = HS_N; C->hs_get = hs_get; C->hs_do = hs_do; C->hs_note = hs_note; C->hs_pos = hs_pos; C->ui_open = hsui_menu;
     __atomic_store_n(&C->now, IMP.proc_time, __ATOMIC_RELEASE);
 }

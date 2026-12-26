@@ -138,6 +138,9 @@ static int wr(uint64_t a, const void *s, uint32_t n)
     }
     return 0;
 }
+#ifdef KRM_CHAMPC
+#include "krm_garde.h"
+#endif
 static uint64_t g_rt;   /* runtime GTA (anneau audio, video) */
 #ifdef KRM_CHAMPC
 /* vraie video d'en-tete : livree au runtime par morceaux, dans sa memoire ordinaire (rt/krm_rt2.c vid_step) */
@@ -1083,6 +1086,7 @@ int main(void)
         usleep(100000);
         if (g_lzp_pid >= 0) { uint32_t lw = 0; rd(rt + IMP_OFF + offsetof(krm_imp2, lz_want), &lw, 4); lzp_tick(lw); }
 #ifdef KRM_CHAMPC
+        if (m.fg_launch) { krm_imp2 g; if (!rd(rt + IMP_OFF, &g, sizeof g)) garde(rt, g.lpzst, g.fg_state, g.fg_n, g.blend_us, t); }
         { static uint32_t o1, o2, nl; uint32_t a = o1, b = o2;   /* suivi : ce qui tourne juste avant un plantage */
           rd(champ + CH2_OFF_STATE + offsetof(ch_state, trace), &a, 4); rd(rt + IMP_OFF + offsetof(krm_imp2, hui_pad), &b, 4);
           static uint32_t o3, nh; uint32_t hd = o3; rd(rt + IMP_OFF + offsetof(krm_imp2, hui_req), &hd, 4);
