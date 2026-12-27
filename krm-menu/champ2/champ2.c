@@ -193,7 +193,7 @@ static int wd_range(int arg, int *f)
 static const struct { u32 h, v; const char *n; } D_SAPE[] = {
     { 0xc7192c60u, 0x668eb5c3u, "Veste survêt zippée, marine" }, { 0xf2038834u, 0, "Bas de survêt marine" },
     { 0xcb5314acu, 0x9ed83011u, "Pull à capuche blanc" }, { 0xe25e5d92u, 0, "Bas de survêt blanc" },
-    { 0xe274bce6u, 0, "Requins TN" }, { 0xb825f7b9u, 0x1465a09bu, "Casquette Tn à l'envers" }, { 0x40950ac3u, 0, "Short de survêt marine" },
+    { 0x6fd3c25eu, 0, "Requins TN" }, { 0xb825f7b9u, 0x1465a09bu, "Casquette Tn à l'envers" }, { 0x40950ac3u, 0, "Short de survêt marine" },
     { 0xf808ca61u, 0, "Requins TN à scratchs" }, { 0x50f04c46u, 0x1465a09bu, "Casquette noire et blanche à l'envers" },
     { 0xce72ae4bu, 0x5c65b9f9u, "Débardeur marine rentré" }, { 0x1cd3f55fu, 0, "Chaussettes Nike blanches" } };
 static const struct { const char *n; u8 p[6]; } D_TENUE[] = { { "Survêt marine, complet", { 0, 1, 4, 5, 9, 10 } }, { "Marine en short, chaussettes hautes", { 0, 6, 4, 5, 9, 10 } }, { "Blanc à capuche, complet", { 2, 3, 7, 5, 10, 10 } } };
@@ -217,7 +217,7 @@ static const struct { u32 h, par, lay; u64 img; u32 st[13]; int n; u32 th, tv; }
     { 0xc7192c60u, 0xea96a76du, 0, 0, { 0 }, 0, 0xc7192c60u, 1 },
     { 0xf2038834u, 0x555a7174u, 0x90627b3bu, 0x43c1bfcbeefc5ec2ull, { 0x44e21c90u, 0xdaff4881u }, 2, 0xe25e5d92u, 0x44e21c90u },
     { 0xb825f7b9u, 0x269b67a5u, 0x673c98d4u, 0x092bda94d92cd58eull, { 0x44e21c90u, 0x1465a09bu, 0xe8cddf6bu }, 3, 0x50f04c46u, 0x1465a09bu },
-    { 0xe274bce6u, 0x7666c046u, 0x59b2763bu, 0x42174d3092c4e66eull, ST13, 13, 0xf808ca61u, 0x44e21c90u },
+    { 0x6fd3c25eu, 0x33434154u, 0xabefbadfu, 0x42174d3092c4e66eull, ST13, 13, 0xf808ca61u, 0x44e21c90u },
     { 0x1cd3f55fu, 0x73a5cda2u, 0x3479a1cdu, 0xdbe25ba1fbc3651aull, { 0x44e21c90u, 0x209251c0u, 0x79235e4au, 0x808aafb5u, 0x6fa34840u, 0xb8ccc339u, 0x50b5fafeu, 0xc895831du }, 8, 0x1cd3f55fu, 1 } };
 #define SP_TOUT ((1 << NPE) - 1)
 static u8 sp_st[26][0xb8] __attribute__((aligned(16))); static int sp_ok, sp_suite, sp_remis, sp_fin, sp_bas;
@@ -242,7 +242,7 @@ static void sp_peint(void)
         if (sp_ok >> i & 1) continue; u8 *d = wd_def(D_PEINT[i].h); u32 b = 0;
         if (d) b = 1 | (*(u32 *)d == D_PEINT[i].h) << 1 | (*(u32 *)(d + 4) == D_PEINT[i].par) << 2 | (*(u32 *)(d + 0x1c) == 0) << 3 | (*(u32 *)(d + 0x24) == D_PEINT[i].lay) << 4 | (*(u32 *)(d + 0xc) == 0) << 5 | (*(u8 **)(d + 0x10) == 0) << 6;
         if ((b & 0x37) != 0x37) { if (essais == 8) sp_dit(200 + i, b, d ? *(u32 *)(d + 0xc) : 255); continue; }       /* palette : pas exigee (casquette : differente en jeu, vu le 26/12 23h31), elle est remplacee ; pointeur vide : pas exige nul, le jeu ne regarde que le nombre */
-        for (int j = 0; j < D_PEINT[i].n; j++) { u8 *q = sp_st[k + j]; memset(q, 0, 0xb8); *(u32 *)q = D_PEINT[i].st[j]; *(u64 *)(q + 0x10) = D_PEINT[i].img; if (i == 2 || i == 4) *(u64 *)(q + 0x20) = sp_mveste(wd_def(0xea96a76du)); /* casquette, chaussettes : tissu mat aussi */ for (int z = 0; z < 5; z++) *(u32 *)(q + (int[]){ 0x28, 0x58, 0x70, 0x88, 0xa0 }[z]) = 1; }
+        for (int j = 0; j < D_PEINT[i].n; j++) { u8 *q = sp_st[k + j]; memset(q, 0, 0xb8); *(u32 *)q = D_PEINT[i].st[j]; *(u64 *)(q + 0x10) = D_PEINT[i].img; if (i == 3) *(u64 *)(q + 0x18) = 0x748e09eb3e933f72ull; /* relief du requin, meme paquet que son image */ if (i == 2 || i == 4) *(u64 *)(q + 0x20) = sp_mveste(wd_def(0xea96a76du)); /* casquette, chaussettes : tissu mat aussi */ for (int z = 0; z < 5; z++) *(u32 *)(q + (int[]){ 0x28, 0x58, 0x70, 0x88, 0xa0 }[z]) = 1; }
         if (D_PEINT[i].n) { *(u8 **)(d + 0x10) = sp_st[k]; *(u32 *)(d + 8) = (u32)D_PEINT[i].n; __asm__ volatile("" ::: "memory"); *(u32 *)(d + 0xc) = (u32)D_PEINT[i].n; }
         d[0x20] = d[0x21] = d[0x22] = 0; *(u32 *)(d + 0x24) = 0; *(u32 *)(d + 0x1c) = SP_NU; sp_ok |= 1 << i; sp_dit(200 + i, b, 100); if (i == 1) sp_matiere(sp_mat);
     }
@@ -252,7 +252,7 @@ static void sp_preuve(void)
 {
     wd_worn();
     for (int i = 0; i < NPE; i++) { u8 *d = wd_def(D_PEINT[i].h); u32 b = 0; if (d) { b = (*(u32 *)(d + 0x1c) == SP_NU || (i == 1 && (sp_mat == 1 || sp_mat == 2))) | (*(u32 *)(d + 0x24) != D_PEINT[i].lay || !D_PEINT[i].lay) << 1 | (*(u32 *)(d + 0xc) == (u32)D_PEINT[i].n) << 2; u8 *q = *(u8 **)(d + 0x10); b |= (!D_PEINT[i].n || (b & 4 && q && *(u64 *)(q + 0x10) == D_PEINT[i].img)) << 3; } sp_dit(210 + i, b | wd_has(D_PEINT[i].h) << 4, (u32)sp_ok); }
-    u32 v = 0; for (int i = 0; i < wn_n; i++) if (wn_i[i][0] == 0x1cd3f55fu) v |= 1 | (wn_i[i][1] == 0x44e21c90u) << 1; else if (wn_i[i][0] == 0xe274bce6u) v |= 4 | (wn_i[i][1] == 0x44e21c90u) << 3; sp_dit(218, v, (u32)wn_n);     /* chaussettes portees, variante normale ; requins portes, variante normale */
+    u32 v = 0; for (int i = 0; i < wn_n; i++) if (wn_i[i][0] == 0x1cd3f55fu) v |= 1 | (wn_i[i][1] == 0x44e21c90u) << 1; else if (wn_i[i][0] == 0x6fd3c25eu) v |= 4 | (wn_i[i][1] == 0x44e21c90u) << 3; sp_dit(218, v, (u32)wn_n);     /* chaussettes portees, variante normale ; requins portes, variante normale */
 }
 static int sp_full(int t) { for (int k = 0; k < 6; k++) if (!wd_has(D_SAPE[D_TENUE[t].p[k]].h)) return 0; return 1; }
 static void sp_do(int i)

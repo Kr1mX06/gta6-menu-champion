@@ -22,5 +22,5 @@ def veste3():
         A,H=vide(BLEU);w=np.clip((Z[...,:1]-.25)/.5,0,1);A=(A*(1-w)+CLAIR*w).astype('f4');print('croco',pose(A,H,X,NN,CR,(.105,.442,.13),((1,0,0),(0,1,0)),T,(0,0,1)));print('dos',pose(A,H,X,NN,im,(0,y,-.10),((-1,0,0),(0,1,0)),l,(0,0,-1)));sauve(nom,A,1024)
 def pant3():
     # refait sans crocodile bas : repeint a partir de pantalon()
-    s=open('uni.py',encoding='utf8').read();i=s.index('def pantalon(w)');j=s.index('def tn()',i);b=s[i:j].replace("abs(P[:,1]+.70)<.03","abs(P[:,1]+.215)<.03").replace("(.150,-.70,zf-.012)","(.135,-.215,zf-.03)").replace("(0,1,0)),.060","(0,1,0)),.052").replace("'uni_pantalon'","'g_pantalon'");e=dict(globals());exec(b,e);w=.013946943;e['pantalon'](w)
+    s=open('uni.py',encoding='utf8').read();i=s.index('def pantalon(w)');j=s.index('def tn()',i);b=s[i:j].replace("abs(P[:,1]+.70)<.03","abs(P[:,1]+.215)<.03").replace("(.150,-.70,zf-.012)","(-.135,-.215,zf-.03)").replace("(0,1,0)),.060","(0,1,0)),.052").replace("'uni_pantalon'","'g_pantalon'");e=dict(globals());exec(b,e);w=.013946943;e['pantalon'](w)
 if __name__=='__main__':veste3();pant3()

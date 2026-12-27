@@ -2,9 +2,9 @@
 
 Projet de Krimo : survêtement, casquette à l'envers et requins. D'abord en blanc, puis en bleu marine.
 
-**Refaire avec une autre pièce : [METHODE.md](METHODE.md)**
+**Avant, après, étapes et preuves : [PREUVES.md](PREUVES.md)** · Refaire avec une autre pièce : [METHODE.md](METHODE.md)
 
-**État au 27/12/2026 : images de vêtements modifiées vues en jeu. Couleurs et matières en cours. Suite dans le [JOURNAL](../JOURNAL.md).**
+**État au 27/12/2026 : survêt bleu marine validé en jeu.**
 
 - Principe retenu : changer seulement l'image d'une pièce déjà peinte par le jeu. Le menu change aussi la teinte et la matière (`krm-menu/champ2/`). `tenue_blanche/PLAN.md` et `essai_image/` : plans d'avant. L'essai qui touchait `packs.rpf` (`essai_casquette/`) est abandonné : risque de blocage.
 - Abandonnée : casquette femme `277ca394`, elle traverse le nez de Jason. Les plans en parlent encore.
