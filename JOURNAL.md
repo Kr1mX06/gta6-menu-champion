@@ -5,6 +5,8 @@ Le projet a commencé fin novembre 2026 et n'est arrivé sur GitHub que le 24 d�
 ## Décembre 2026
 
 **27**
+- Menu v32 : s'asseoir sur un banc, puis en haut du dossier (L1 + Bas). Haut du dossier vu en jeu. Murets ajoutés, pas encore confirmés en jeu.
+- Crocodile du survêt refait façon broderie, image plus fine sur la veste. Validé en jeu.
 - Survêt bleu marine validé en jeu (menu v26). [Étapes et preuves](tenue-jason/PREUVES.md).
 - Origine de chaque fichier vérifiée : [ORIGINE.md](ORIGINE.md).
 

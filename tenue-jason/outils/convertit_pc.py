@@ -1,7 +1,7 @@
 # WSL. comme convertit.py, mais lit la copie PC (.original), jamais la console. fmt = octet de format force (0x43 = vraies couleurs)
 import struct,subprocess,os,hashlib,shutil,json,sys
 R='/mnt/c/ps5-autoloader/krims-menu/';E=R+'krm-tenue/tenue_blanche/';C=R+'vimod/bin/openrage-cli';P=128
-W={'t_requin':('2_3',1696,None),'t_relief':('2_3',2876,None),'h_requin':('2_3',1696,None),'h_relief':('2_3',2876,None),'g_veste_A':('2_3',263,0x43),'g_veste_B':('2_3',263,0x43),'g_pantalon':('2_3',1727,None),'f_casquette':('2_3',230,None),'f_requin':('2_3',1696,None),'f_chaussette':('2_3',5507,None),'noir_veste':('2_3',263,0x43),'noir_pantalon':('2_3',1727,None),'noir_casquette':('2_3',230,None),'uni_veste':('2_3',263,0x43),'uni_pantalon':('2_3',1727,None),'uni_casquette':('2_3',230,None),'baskets':('2_3',4238,None)}
+W={'l_veste_2k':('2_3',4078,None),'l_veste':('2_3',263,0x43),'l_pantalon':('2_3',1727,None),'t_requin':('2_3',1696,None),'t_relief':('2_3',2876,None),'h_requin':('2_3',1696,None),'h_relief':('2_3',2876,None),'g_veste_A':('2_3',263,0x43),'g_veste_B':('2_3',263,0x43),'g_pantalon':('2_3',1727,None),'f_casquette':('2_3',230,None),'f_requin':('2_3',1696,None),'f_chaussette':('2_3',5507,None),'noir_veste':('2_3',263,0x43),'noir_pantalon':('2_3',1727,None),'noir_casquette':('2_3',230,None),'uni_veste':('2_3',263,0x43),'uni_pantalon':('2_3',1727,None),'uni_casquette':('2_3',230,None),'baskets':('2_3',4238,None)}
 Q=json.load(open(E+'correctifs.json'));ref=lambda n:open(E+f'ttdb_peds_{W[n][0]}.original','rb')
 def fait(nom):
     pk,N,fmt=W[nom];g=ref(nom);D=f'/dev/shm/pc_{nom}/';shutil.rmtree(D,ignore_errors=True);os.makedirs(D)

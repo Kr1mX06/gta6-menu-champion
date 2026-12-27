@@ -247,6 +247,7 @@ __attribute__((used)) const ch_viewd *ch_view(void) { return &g_vw[__atomic_load
 
 /* ---- manette (thread jeu) ---- */
 static volatile int tl_seul;     /* lectures manette encore reservees a Toile : renouvele par tl_arme, s'eteint seul (pause, plugin arrete, voiture) */
+static volatile int bk_req, bk_on;   /* banc : 1 = L1 + Bas (s'asseoir, puis dossier), 2 = rond (se lever) ; assis */
 __attribute__((used)) int ch_pad(int h, void *data)
 {
     int rc = S.real_pad ? S.real_pad(h, data) : -1;
@@ -260,9 +261,11 @@ __attribute__((used)) int ch_pad(int h, void *data)
     if (act != i) { eat &= b; pd[i].eat = eat; if (eat) *(volatile u32 *)data = b & ~eat; return rc; }
     S.lx = d[4]; S.ly = d[5]; S.rx = d[6]; S.ry = d[7]; S.l2 = d[8]; S.r2 = d[9]; S.btn = b;
     if ((b & 0x420) == 0x420 && (pr & 0x420)) { g_reqtog = 1; eat |= 0x420; }
+    else if (!S.open && tl_seul <= 0 && (b & 0x440) == 0x440 && (pr & 0x440)) { bk_req = 1; eat |= 0x440; }
     else if (S.open) __atomic_or_fetch(&g_edge, pr, __ATOMIC_ACQ_REL);
     /* menu ouvert : croix directionnelle, L1/R1, croix, rond, carre pour le menu ; sticks, L2/R2, triangle restent au jeu */
     if (S.open) eat |= b & 0xecf0u;
+    else if (bk_on) { if (pr & 0x2000) bk_req = 2; eat |= b & 0xe000u; }      /* assis : rond, croix, carre ne vont pas au jeu */
     int tp = tl_seul > 0; if (tp) { tl_seul--; eat |= b & 0x700u; }      /* Toile active : L1, L2, R2 sont a elle, le jeu ne vise pas, ne tire pas, n'ouvre pas la roue */
     eat &= b; pd[i].eat = eat;                           /* apres fermeture : touches cachees jusqu'au relachement */
     if (tp || eat & 0x100u) d[8] = 0; if (tp || eat & 0x200u) d[9] = 0;

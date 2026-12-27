@@ -18,6 +18,7 @@ Le menu CHAMPION : l'idée, les choix, les réglages, les essais en jeu et les p
 | Portage de Rent Mod sur PS5, Mon double | 22/12/2026 |
 | Toile et vraies voitures dans le menu | 24/12/2026 |
 | Oppressor MK2, titre animé, menu version 17 | 24 et 25/12/2026 |
+| S'asseoir sur les bancs et leur dossier | 27/12/2026 |
 
 ## GTA VI
 

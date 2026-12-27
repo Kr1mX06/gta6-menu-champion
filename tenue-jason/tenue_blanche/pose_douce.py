@@ -53,7 +53,7 @@ def lire():
 def pousser(n):
     f,t,R=F[n];neuf=D+f.rsplit('/',1)[-1]+'.neuf'
     if os.path.getsize(ORI)!=t:stop('original PC incomplet')
-    if taille(O+f) is not None and n not in('uni','noir','final','dosA'):stop('fichier deja en service')     # uni : ancienne version reste en service, bascule apres relecture
+    if taille(O+f) is not None and n not in('uni','noir','final','dosA','lac'):stop('fichier deja en service')     # uni : ancienne version reste en service, bascule apres relecture
     if taille(neuf)==t:stop('reste d un envoi')
     ferme();voitures();h=hashlib.sha256();v=0
     with open(ORI,'rb') as g:

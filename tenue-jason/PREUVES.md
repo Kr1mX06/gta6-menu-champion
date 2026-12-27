@@ -32,6 +32,8 @@ Premier survêt de marque repeint sur GTA VI PS5 **à ma connaissance**, au 27/1
 | 27/12, 0 h 28 | choix du dos avec l'arc, crocodile remonté sur la cuisse |
 | 27/12, 1 h 21 | version finale posée |
 | 27/12, 1 h 28 | validée en jeu |
+| 27/12, matin | crocodile refait façon broderie, veste en image 2048 |
+| 27/12, 12 h 40 | nouveau crocodile validé en jeu |
 
 Pas encore de capture de la version finale ici.
 
@@ -39,12 +41,12 @@ Pas encore de capture de la version finale ici.
 
 - [EMPREINTES.txt](preuves/EMPREINTES.txt) : empreintes SHA-256 des captures d'origine, des dessins et des scripts. Les captures d'origine portent la date écrite par la PS5.
 - Ces dates viennent de la console et du PC. La date de publication sur GitHub, elle, est donnée par GitHub.
-- Scripts du dessin : `outils/uni.py`, `uni3.py`, `peint.py`, `logos.py`. Méthode : [METHODE.md](METHODE.md).
+- Scripts du dessin : `outils/uni.py`, `uni3.py`, `peint.py`, `logos.py`, puis `croco2.py` et `uni4.py` pour la broderie. Méthode : [METHODE.md](METHODE.md).
 
 ## Ce qui n'est pas à moi
 
 - Le jeu, la forme des vêtements et le personnage : Rockstar Games.
-- Les noms et logos Lacoste, Nike et Tn : à leurs marques. Projet de fan, sans lien avec elles. Le crocodile est redessiné par un script, d'après le logo.
+- Les noms et logos Lacoste, Nike et Tn : à leurs marques. Projet de fan, sans lien avec elles. Premier crocodile : redessiné par un script, d'après le logo. Crocodile brodé : calculé par `outils/croco2.py` à partir du tracé officiel de la marque, qui n'est pas ici.
 - Les baskets finales sont faites à partir d'une photo du vrai modèle Nike AJ2029-100 : la photo n'est pas à moi et n'est pas ici.
 - [openrage](https://github.com/ragetools/openrage) (ragetools) lit et refait les images du jeu.
 

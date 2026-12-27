@@ -21,7 +21,7 @@ static const char *gtext(u32 h) { static u64 t[32] __attribute__((aligned(32)));
 #include "../../krm-ui/krm_font2.h"
 
 enum { PG_FAVS = PG_FAV, PG_SELF, PG_WANT, PG_VEH, PG_WEAP, PG_TP, PG_WORLD, PG_LOOK, PG_LEO, PG_SHOP, PG_SET,
-       PG_MOVE, PG_BODY, PG_STAT, PG_FF, PG_VSPAWN, PG_VDRIVE, PG_VLOOK, PG_VPAINT, PG_VHAND, PG_VBREAK, PG_WBUL, PG_WX, PG_TIME, PG_WATER, PG_FXP, PG_STREET, PG_CHAOS, PG_SCENE, PG_GUARD, PG_POW, PG_MONEY, PG_HELP, PG_ZOMB, PG_HUNG, PG_CRED, PG_ECHO, PG_ESP, PG_TEST, PG_TICO, PG_TTEX, PG_VREAL,
+       PG_MOVE, PG_BODY, PG_STAT, PG_FF, PG_VSPAWN, PG_VDRIVE, PG_VLOOK, PG_VPAINT, PG_VHAND, PG_VBREAK, PG_WBUL, PG_WX, PG_TIME, PG_WATER, PG_FXP, PG_STREET, PG_CHAOS, PG_SCENE, PG_GUARD, PG_POW, PG_MONEY, PG_HELP, PG_ZOMB, PG_HUNG, PG_CRED, PG_ECHO, PG_ESP, PG_TEST, PG_TICO, PG_TTEX, PG_VREAL, PG_BANC,
        PG_DYN, PG_VCLS = PG_DYN, PG_VLIST, PG_WCLS, PG_WLIST, PG_PCLS, PG_PLIST, PG_SCLS, PG_MCLS, PG_MLIST, PG_OUTF, PG_CUST, PG_FXL, PG_WDG, PG_WDC, PG_WDS, PG_WDL, PG_WDV, PG_BS, PG_PV, PG_SAPE, PG_EMO, PG_HOMES, PG_HOME, PG_LUA, PG_TSND, PG_TFNT, PG_N };
 static void a_sea(int v) { c_flood = v; good(v ? "La mer se vide" : "Mer normale"); }
 #ifdef KRM_LUA                      /* plugins Lua : version suivante (chargeur avec lua/krm_lua.c) */
@@ -34,8 +34,9 @@ static void a_sea(int v) { c_flood = v; good(v ? "La mer se vide" : "Mer normale
 static int f_nc, c_ncs = 3, f_fps; static const char *const O_MAXED[] = { "D'origine", "Performances", "Style au hasard", "Les deux" };
 static const char *const O_THEME[] = { "Paris domicile", "Paris rouge", "Nuit au Parc", "Paris étoile", "Paris extérieur", "Paris third" }, *const O_HEAD[] = { "Alterner", "Parc, vue large", "Parc, vue serrée", "Parc, en mouvement" }, *const O_RAIN[] = { "Non", "Pluie", "Orage" };
 
+static int bk_mode, c_bkh[2], c_bkr[2]; static void a_banc(int m); static const char HBK[] = "L1 + Bas", HBL[] = "Rond ou stick";
 static const mi I_SELF[] = {
-    PG("Émotes", PG_EMO, "118 danses avec leur musique. Rond pour arrêter, menu fermé."),
+    PG("Émotes", PG_EMO, "118 danses avec leur musique. Rond pour arrêter, menu fermé."), PG("S'asseoir", PG_BANC, "Sur un banc, son dossier ou un muret. L1 + Bas, menu fermé."),
     SEC("VIE"), TG("Invincible", f_god, "Rien ne te blesse."), TG("Vie infinie", f_life, "Tu prends les coups, mais ta vie remonte toujours."), TG("Pas de chute", f_norag, "Ton perso reste debout."),
     AC("Soin complet", a_heal, 0, "Vie au maximum tout de suite."), AC("Recharger l'armure", a_armor, 0, "Il faut déjà porter un gilet."),
     SEC("ENDURANCE"), TG("Endurance infinie", f_stam, "Sprinte sans t'arrêter."), TG("Focus infini", f_focus, "La jauge de focus reste pleine."), TG("Souffle infini", f_breath, "Reste sous l'eau autant que tu veux."),
@@ -44,6 +45,10 @@ static const mi I_SELF[] = {
     SEC("PRÉSENCE"), TG("Invisible", f_inv, "On ne te voit plus."), TG("Tout le monde t'ignore", f_ignore, "Passants et police ne réagissent plus."), PG("Champ de force", PG_FF, "Repousse ou détruit ce qui s'approche."),
     SEC("PERSO"), PG("Faim et soif", PG_HUNG, "Mange et bois, sinon tu perds de la vie."), PG("Corps", PG_BODY, "Sueur, propreté."), PG("Argent", PG_MONEY, "Liquide et banque."), PG("Jason et Lucia", PG_STAT, "Relation, profil, capacités."), PG("Mon double", PG_ECHO, "Éteint au départ. Un double refait tes 10 dernières secondes."),
     SEC("POSSESSION"), AC("Prendre son corps", a_poss, 0, "Regarde un passant ou un policier à pied. GTA ne sauvegarde plus tant que tu es dans son corps."), AC("Revenir dans mon corps", a_unposs, 0, "Automatique au-delà de 250 m, ou si tu ouvres la pause ou la carte.") };
+static const mi I_BANC[] = { SEC("PRÈS D'UN BANC OU D'UN MURET"), AC("S'asseoir", a_banc, 0, "Approche-toi d'un banc ou d'un muret, puis croix."), AC("Sur le dossier", a_banc, 1, "Assis en haut, les pieds sur le banc."), AC("Se lever", a_banc, 2, ""),
+    SEC("MANETTE, MENU FERMÉ"), IN("S'asseoir, puis dossier", HBK), IN("Se lever", HBL),
+    SEC("RÉGLAGE ASSIS"), SL("Hauteur (cm)", c_bkh[0], -30, 30, 1, "Si tu flottes ou si tu rentres dans le banc."), SL("Recul (cm)", c_bkr[0], -30, 30, 1, ""),
+    SEC("RÉGLAGE DOSSIER"), SL("Hauteur (cm)", c_bkh[1], -30, 30, 1, "Si tu flottes ou si tu rentres dans le banc."), SL("Recul (cm)", c_bkr[1], -30, 30, 1, "") };
 static const mi I_ECHO[] = { SEC("MON DOUBLE"), TG("Mon double", f_ec, "Allumé, le menu note ta route des 10 dernières secondes."), AC("Faire venir un double", a_ec, 0, "Bouge, saute, tire, puis croix."), AC("Les faire partir", a_ecoff, 0, ""),
     SEC("RÉGLAGES"), SL("Combien au maximum", c_ecn, 1, 3, 1, "Au-delà, le plus ancien s'en va."), SL("Durée refaite (s)", c_ecs, 3, 10, 1, ""), LI("Il recommence", c_ecloop, O_ECL, ""), LI("Aspect", c_eclook, O_ECA, ""), TG("Il tire aussi", f_ecsh, "Aux mêmes endroits que toi, jamais sur toi."), TG("Lumière sous ses pieds", f_eclt, "Rouge, bleu, puis blanc.") };
 static const mi I_MOVE[] = {
@@ -126,7 +131,7 @@ static void a_tdir(int v);
 static mi I_TTEX[] = { SEC("TEXTURES DU JEU"), LIF("Dossier", c_tdir, O_TDIR, a_tdir, "Le jeu le charge, puis il s'affiche à gauche."), SL("Planche", c_tsh, 1, 1, 1, "20 images par planche.") };
 static void a_tdir(int v) { (void)v; c_tsh = 1; I_TTEX[2].mx = tex_pages(c_tdir); }
 static const char H1[] = "L1 + Droite", H2[] = "L1 / R1", H3[] = "Carré", H4[] = "Rond", H5[] = "L3", H6[] = "L3 tenu 1,5 s";
-static const mi I_HELP[] = { SEC("MANETTE"), IN("Ouvrir, fermer", H1), IN("Catégories", H2), IN("Ajouter aux favoris", H3), IN("Arrêter la danse, menu fermé", H4), IN("Noclip", H6), IN("Nitro, saut, rembobinage", H5) };
+static const mi I_HELP[] = { SEC("MANETTE"), IN("Ouvrir, fermer", H1), IN("Catégories", H2), IN("Ajouter aux favoris", H3), IN("Arrêter la danse, menu fermé", H4), IN("S'asseoir sur un banc", HBK), IN("Noclip", H6), IN("Nitro, saut, rembobinage", H5) };
 /* credits (Krimo 2026-12-22) : nom, role, detail. Sources des noms : CREDITS_champion.md */
 #define CR(nom, role, h) { T_INFO, 0, 0, nom, .o = (const char *const *)(role), .help = h }
 static const char C1[] = "Menu CHAMPION", C2[] = "Leonida", C3[] = "Équipe Leonida", C4[] = "Rent Mod", C5[] = "Homestead", C6[] = "Émotes", C7[] = "VISE", C8[] = "Natives", C9[] = "LPZ Framegen", C10[] = "SDK PS5", C11[] = "Lua 5.4", C12[] = "Police Inter", C14[] = "SDK Leonida", C15[] = "Police Anton", C16[] = "Police Selawik";
@@ -141,7 +146,7 @@ static const mi I_CRED[] = { SEC("LE MENU"), CR("Krimo", C1, "rimka_06510. L'id�
 #define D(t, a) { t, a, NEL(a), -1 }
 const pagedef PAGES[PG_N] = {
     [PG_FAV] = { "Favoris" }, [PG_SELF] = D("Joueur", I_SELF), [PG_WANT] = D("Recherche", I_WANT), [PG_VEH] = D("Véhicule", I_VEH), [PG_WEAP] = D("Armes", I_WEAP), [PG_TP] = D("Téléport", I_TP), [PG_WORLD] = D("Monde", I_WORLD), [PG_LOOK] = D("Tenues", I_LOOK),
-    [PG_ESP] = D("", I_ESP), [PG_TEST] = D("", I_TEST), [PG_TICO] = D("", I_TICO), [PG_TTEX] = D("", I_TTEX), [PG_VREAL] = D("", I_VREAL),
+    [PG_ESP] = D("", I_ESP), [PG_TEST] = D("", I_TEST), [PG_TICO] = D("", I_TICO), [PG_TTEX] = D("", I_TTEX), [PG_VREAL] = D("", I_VREAL), [PG_BANC] = D("", I_BANC),
     [PG_LEO] = { "Folies", I_LEO, NEL(I_LEO), 1 }, [PG_SHOP] = { "Immobilier", I_SHOP, NEL(I_SHOP), 2 }, [PG_SET] = D("Réglages", I_SET), [PG_MOVE] = D("", I_MOVE), [PG_BODY] = D("", I_BODY), [PG_STAT] = D("", I_STAT), [PG_FF] = D("", I_FF), [PG_VSPAWN] = D("", I_VSPAWN), [PG_VDRIVE] = D("", I_VDRIVE), [PG_VLOOK] = D("", I_VLOOK), [PG_VPAINT] = D("", I_VPAINT),
     [PG_VHAND] = D("", I_VHAND), [PG_VBREAK] = D("", I_VBREAK), [PG_WBUL] = D("", I_WBUL), [PG_WX] = D("", I_WX), [PG_TIME] = D("", I_TIME), [PG_WATER] = D("", I_WATER), [PG_FXP] = D("", I_FXP), [PG_STREET] = D("", I_STREET), [PG_CHAOS] = D("", I_CHAOS), [PG_SCENE] = D("", I_SCENE), [PG_GUARD] = D("", I_GUARD), [PG_MONEY] = D("", I_MONEY), [PG_HELP] = D("", I_HELP), [PG_ZOMB] = D("", I_ZOMB), [PG_HUNG] = D("", I_HUNG), [PG_CRED] = D("", I_CRED), [PG_ECHO] = D("", I_ECHO) };
 const i16 CATPAGE[NCAT] = { PG_SELF, PG_WANT, PG_VEH, PG_WEAP, PG_TP, PG_WORLD, PG_LOOK, PG_LEO, PG_SHOP, PG_SET };
@@ -220,6 +225,9 @@ static const struct { u32 h, par, lay; u64 img; u32 st[13]; int n; u32 th, tv; }
     { 0x6fd3c25eu, 0x33434154u, 0xabefbadfu, 0x42174d3092c4e66eull, ST13, 13, 0xf808ca61u, 0x44e21c90u },
     { 0x1cd3f55fu, 0x73a5cda2u, 0x3479a1cdu, 0xdbe25ba1fbc3651aull, { 0x44e21c90u, 0x209251c0u, 0x79235e4au, 0x808aafb5u, 0x6fa34840u, 0xb8ccc339u, 0x50b5fafeu, 0xc895831du }, 8, 0x1cd3f55fu, 1 } };
 #define SP_TOUT ((1 << NPE) - 1)
+/* veste : image 2048 (crocodile brode, 27/12) sur etat ferme seulement ; autres etats herites. l'image 1024 repeinte reste en secours */
+static u8 sp_vs[3][0xb8] __attribute__((aligned(16)));
+#define SP_V2K 0xa3a8290665ff45daull
 static u8 sp_st[26][0xb8] __attribute__((aligned(16))); static int sp_ok, sp_suite, sp_remis, sp_fin, sp_bas;
 /* preuve dans le journal du chargeur, par le meme canal que les actions du menu : « menu : page P arg A ligne L ». page 200 + piece : bits vus ; 210 + piece : etat final relu ; 218 chaussettes et requins ; 219 matiere du bas */
 static u32 sp_dq[24]; static int sp_dn, sp_dw;
@@ -244,6 +252,7 @@ static void sp_peint(void)
         if ((b & 0x37) != 0x37) { if (essais == 8) sp_dit(200 + i, b, d ? *(u32 *)(d + 0xc) : 255); continue; }       /* palette : pas exigee (casquette : differente en jeu, vu le 26/12 23h31), elle est remplacee ; pointeur vide : pas exige nul, le jeu ne regarde que le nombre */
         for (int j = 0; j < D_PEINT[i].n; j++) { u8 *q = sp_st[k + j]; memset(q, 0, 0xb8); *(u32 *)q = D_PEINT[i].st[j]; *(u64 *)(q + 0x10) = D_PEINT[i].img; if (i == 3) *(u64 *)(q + 0x18) = 0x748e09eb3e933f72ull; /* relief du requin, meme paquet que son image */ if (i == 2 || i == 4) *(u64 *)(q + 0x20) = sp_mveste(wd_def(0xea96a76du)); /* casquette, chaussettes : tissu mat aussi */ for (int z = 0; z < 5; z++) *(u32 *)(q + (int[]){ 0x28, 0x58, 0x70, 0x88, 0xa0 }[z]) = 1; }
         if (D_PEINT[i].n) { *(u8 **)(d + 0x10) = sp_st[k]; *(u32 *)(d + 8) = (u32)D_PEINT[i].n; __asm__ volatile("" ::: "memory"); *(u32 *)(d + 0xc) = (u32)D_PEINT[i].n; }
+        if (!i) { static const u32 V[3] = { 0x44e21c90u, 0x668eb5c3u, 0x788c69c1u }; for (int j = 0; j < 3; j++) { u8 *q = sp_vs[j]; memset(q, 0, 0xb8); *(u32 *)q = V[j]; if (j == 1) *(u64 *)(q + 0x10) = SP_V2K; for (int z = 0; z < 5; z++) *(u32 *)(q + (int[]){ 0x28, 0x58, 0x70, 0x88, 0xa0 }[z]) = 1; } *(u8 **)(d + 0x10) = sp_vs[0]; *(u32 *)(d + 8) = 3; __asm__ volatile("" ::: "memory"); *(u32 *)(d + 0xc) = 3; }
         d[0x20] = d[0x21] = d[0x22] = 0; *(u32 *)(d + 0x24) = 0; *(u32 *)(d + 0x1c) = SP_NU; sp_ok |= 1 << i; sp_dit(200 + i, b, 100); if (i == 1) sp_matiere(sp_mat);
     }
 }
@@ -251,7 +260,7 @@ static void sp_peint(void)
 static void sp_preuve(void)
 {
     wd_worn();
-    for (int i = 0; i < NPE; i++) { u8 *d = wd_def(D_PEINT[i].h); u32 b = 0; if (d) { b = (*(u32 *)(d + 0x1c) == SP_NU || (i == 1 && (sp_mat == 1 || sp_mat == 2))) | (*(u32 *)(d + 0x24) != D_PEINT[i].lay || !D_PEINT[i].lay) << 1 | (*(u32 *)(d + 0xc) == (u32)D_PEINT[i].n) << 2; u8 *q = *(u8 **)(d + 0x10); b |= (!D_PEINT[i].n || (b & 4 && q && *(u64 *)(q + 0x10) == D_PEINT[i].img)) << 3; } sp_dit(210 + i, b | wd_has(D_PEINT[i].h) << 4, (u32)sp_ok); }
+    for (int i = 0; i < NPE; i++) { u8 *d = wd_def(D_PEINT[i].h); u32 b = 0; if (d) { b = (*(u32 *)(d + 0x1c) == SP_NU || (i == 1 && (sp_mat == 1 || sp_mat == 2))) | (*(u32 *)(d + 0x24) != D_PEINT[i].lay || !D_PEINT[i].lay) << 1 | (*(u32 *)(d + 0xc) == (i ? (u32)D_PEINT[i].n : 3u)) << 2; u8 *q = *(u8 **)(d + 0x10); b |= (b & 4 && q && *(u64 *)(q + (i ? 0x10 : 0xb8 + 0x10)) == (i ? D_PEINT[i].img : SP_V2K)) << 3; } sp_dit(210 + i, b | wd_has(D_PEINT[i].h) << 4, (u32)sp_ok); }
     u32 v = 0; for (int i = 0; i < wn_n; i++) if (wn_i[i][0] == 0x1cd3f55fu) v |= 1 | (wn_i[i][1] == 0x44e21c90u) << 1; else if (wn_i[i][0] == 0x6fd3c25eu) v |= 4 | (wn_i[i][1] == 0x44e21c90u) << 3; sp_dit(218, v, (u32)wn_n);     /* chaussettes portees, variante normale ; requins portes, variante normale */
 }
 static int sp_full(int t) { for (int k = 0; k < 6; k++) if (!wd_has(D_SAPE[D_TENUE[t].p[k]].h)) return 0; return 1; }
@@ -284,6 +293,7 @@ static void sp_tick(void)
     if (sp_suite && !wq_n && !wj.st && !wd_dirty) { int i = sp_suite - 1; sp_suite = 0; sp_do(i); }
     if (sp_ok && !vu && ++att > 300 && !wq_n && !wj.st && !wd_dirty && !of_st && !pm.st) { vu = 1; wd_worn(); if (wd_has(0xc7192c60u)) sp_do(wd_has(0x40950ac3u)); }     /* partie reprise avec la tenue : remise toute seule, une fois */
 }
+#include "ch_banc.h"
 static int dyn_n(int pg, int arg)
 {
     if (pg < PG_DYN) return -1; if (pg == PG_LUA) return lua_rows();
@@ -397,7 +407,7 @@ __attribute__((used)) void ch_script(void *c)
     static int nf, ns, first = 1; if (first && S.nc_flag && S.nc_speed) { first = 0; nf = f_nc = *S.nc_flag; ns = c_ncs = *S.nc_speed; }
     menu_input();
     if (S.nc_flag) { if (f_nc != nf) *S.nc_flag = f_nc; nf = f_nc = *(volatile int *)S.nc_flag; } if (S.nc_speed) { if (c_ncs != ns) *S.nc_speed = c_ncs; ns = c_ncs = *(volatile int *)S.nc_speed; }
-    if (in) { self_tick(); tl_move(); tl_body(); hk_find(); tl_arme(); wanted_tick(); tp_tick(); spawn_tick(); veh_tick(); auto_max(); weap_tick(); money_tick(); rel_tick(); env_tick(); pm_tick(); of_tick(); wd_tick(); sp_tick(); fps_tick(); fun_tick(); new_tick(); ec_tick(); ps_tick(); trace_(); LUA_TICK home_note(); sh_tick(PG_TICO, PG_TTEX); if (S.hs_warp) { int i = S.hs_warp - 1; S.hs_warp = 0; home_do(i, 2); } if (S.open && g_st[g_sp].pg == PG_PV && EVERY(40)) pv_scan(); }
+    if (in) { self_tick(); tl_move(); tl_body(); hk_find(); tl_arme(); wanted_tick(); tp_tick(); spawn_tick(); veh_tick(); auto_max(); weap_tick(); money_tick(); rel_tick(); env_tick(); pm_tick(); of_tick(); wd_tick(); sp_tick(); bk_tick(); fps_tick(); fun_tick(); new_tick(); ec_tick(); ps_tick(); trace_(); LUA_TICK home_note(); sh_tick(PG_TICO, PG_TTEX); if (S.hs_warp) { int i = S.hs_warp - 1; S.hs_warp = 0; home_do(i, 2); } if (S.open && g_st[g_sp].pg == PG_PV && EVERY(40)) pv_scan(); }
     if (S.open) { g_status[0] = 0; int h = (int)G32(0xe0ec6e0ull) % 24, m = (int)G32(0xe0ec6e4ull) % 60; if (h < 10) scat(g_status, 24, "0"); snum(g_status, 24, h); scat(g_status, 24, ":"); if (m < 10) scat(g_status, 24, "0"); snum(g_status, 24, m); }
     if (in && dr_need(ix, t)) draw_pass(ix, t);
     static int wo; if (S.open || wo) view_build(); wo = (int)S.open;

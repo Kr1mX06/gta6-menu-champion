@@ -9,7 +9,7 @@ Vérifié fichier par fichier le 27/12/2026 : en-têtes, notes de travail, et co
 | Fichiers | Quoi |
 |---|---|
 | `krm-menu/champ2/champ2.c`, `ch_menu.h`, `ch_nat.h`, `ch_world.h`, `ch_api.h`, `entry_ch.S` | moteur et pages du menu |
-| `ch_toile.h`, `ch_fil.h`, `ch_poss.h`, `ch_vraies.h`, `ch_lbr.h`, `ch_lua.h`, `ch_fr.h` | Toile, possession, vraies voitures, passerelle des plugins, français |
+| `ch_toile.h`, `ch_fil.h`, `ch_poss.h`, `ch_vraies.h`, `ch_banc.h`, `ch_lbr.h`, `ch_lua.h`, `ch_fr.h` | Toile, possession, vraies voitures, s'asseoir (les animations sont au jeu), passerelle des plugins, français |
 | `krm-menu/champ2/outils/fr_*.py` | traduction française |
 | `krm-menu/krm_load_champion_v130.c`, `krm_garde.h`, `reg_stub.S`, `rt/boot.c`, `rpc.c`, `krm_fg.h`, `krm_ovl.s` | chargeur et affichage |
 | `krm-menu/lua/` sauf `lua549/` | machine à plugins et plugins |

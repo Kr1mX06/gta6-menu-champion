@@ -13,7 +13,7 @@ Menu solo de Krimo pour GTA VI sur PS5 (`PPSA38500` 01.002.001), avec ses versio
 | `champion-gta5-pc/` | GTA V PC, Script Hook V |
 | `champion-gta5-ps5/` | GTA V PS5 |
 
-**Version 26** : titre CHAMPION animé, 11 vraies voitures, [vraies sapes](tenue-jason/PREUVES.md), Toile comprise. Projet en cours, évolution dans le [JOURNAL](JOURNAL.md).
+**Version 32** : titre CHAMPION animé, 11 vraies voitures, [vraies sapes](tenue-jason/PREUVES.md), Toile comprise, et s'asseoir sur les bancs. Projet en cours, évolution dans le [JOURNAL](JOURNAL.md).
 
 Garder les dossiers côte à côte : ils se lisent entre eux.
 
@@ -25,7 +25,21 @@ Windows, LLVM (scoop), Python, ps5-payload-sdk (chemin en haut de `build.ps1`).
    `python krm-menu/tools/vian2h.py krm-menu/rt/krm_emo_data.h`
 2. `powershell -File krm-menu/build_champion.ps1` donne `krm-menu/krm_champion_toile.elf`.
 
-Vérifié le 27/12/2026 : ces sources redonnent la version 26 (`f805961f`), au numéro de compilation près (16 octets).
+Vérifié le 27/12/2026 : ces sources compilent, et les bancs d'essai sur PC passent sans erreur. La version 32 installée sur la PS5 de Krimo a en plus une page personnelle, absente d'ici : le programme obtenu n'est donc pas identique.
+
+## S'asseoir
+
+Menu fermé, à pied, près d'un banc :
+
+| Touche | Effet |
+|---|---|
+| L1 + Bas | s'asseoir |
+| encore L1 + Bas | monter sur le dossier, ou redescendre |
+| Rond ou stick gauche | se lever |
+
+![Jason assis en haut du dossier d'un banc](captures/banc_dossier.jpg)
+
+Le haut du dossier est vu en jeu. Les murets sont dans le code, pas encore confirmés en jeu.
 
 ## Oppressor MK2
 
