@@ -4,6 +4,10 @@ Le projet a commencé fin novembre 2026 et n'est arrivé sur GitHub que le 24 d�
 
 ## Décembre 2026
 
+**27**
+- Survêt bleu marine validé en jeu (menu v26). [Étapes et preuves](tenue-jason/PREUVES.md).
+- Origine de chaque fichier vérifiée : [ORIGINE.md](ORIGINE.md).
+
 **26**
 - Menus v18 à v24 : page « Vraies sapes » (survêts complets et pièces une par une).
 - Page « Vraies voitures » : Audi RS6 Avant GT et BMW M5 Touring, 11 modèles en tout.

@@ -13,7 +13,7 @@ Menu solo de Krimo pour GTA VI sur PS5 (`PPSA38500` 01.002.001), avec ses versio
 | `champion-gta5-pc/` | GTA V PC, Script Hook V |
 | `champion-gta5-ps5/` | GTA V PS5 |
 
-**Version 24** : titre CHAMPION animé, 11 vraies voitures, vraies sapes, Toile comprise. Projet en cours, évolution dans le [JOURNAL](JOURNAL.md).
+**Version 26** : titre CHAMPION animé, 11 vraies voitures, [vraies sapes](tenue-jason/PREUVES.md), Toile comprise. Projet en cours, évolution dans le [JOURNAL](JOURNAL.md).
 
 Garder les dossiers côte à côte : ils se lisent entre eux.
 
@@ -25,7 +25,7 @@ Windows, LLVM (scoop), Python, ps5-payload-sdk (chemin en haut de `build.ps1`).
    `python krm-menu/tools/vian2h.py krm-menu/rt/krm_emo_data.h`
 2. `powershell -File krm-menu/build_champion.ps1` donne `krm-menu/krm_champion_toile.elf`.
 
-Vérifié le 27/12/2026 : ces sources redonnent la version 24 (`496babb6`), au numéro de compilation près (16 octets).
+Vérifié le 27/12/2026 : ces sources redonnent la version 26 (`f805961f`), au numéro de compilation près (16 octets).
 
 ## Oppressor MK2
 
@@ -49,4 +49,4 @@ Fichiers du jeu et de Sony, menu Leonida / Champions d'origine, danses et musiqu
 - [gta6-vehicules](https://github.com/Kr1mX06/gta6-vehicules) : fabrication des 11 voitures de la page « Vraies voitures »
 - [gta6-spider-man](https://github.com/Kr1mX06/gta6-spider-man) : plugin Toile, ses poses et ses essais
 
-Auteurs : [CREDITS.md](CREDITS.md)
+À moi, aux autres : [ORIGINE.md](ORIGINE.md) · Auteurs : [CREDITS.md](CREDITS.md)

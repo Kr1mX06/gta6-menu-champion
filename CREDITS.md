@@ -1,5 +1,7 @@
 # Crédits
 
+Fichier par fichier, ce qui est à moi et ce qui est aux autres : [ORIGINE.md](ORIGINE.md).
+
 ## Krimo (rimka_06510, GitHub Kr1mX06)
 
 Le menu CHAMPION : l'idée, les choix, les réglages, les essais en jeu et les portages PS5.
@@ -30,7 +32,7 @@ Le menu CHAMPION : l'idée, les choix, les réglages, les essais en jeu et les p
 | letilav0 | [VISE](https://github.com/letilav0/VISE) : méthode pour la banque et les photos | MIT |
 | ragetools | [vi-natives](https://github.com/ragetools/vi-natives) : noms des fonctions du jeu | aucune indiquée |
 | Lilpez | [LPZ Framegen](https://github.com/Lilpez/LPZ-Framegen) : image où le menu est dessiné | GPL-3.0 |
-| bsk193 et Sword (Swordpdf) | FGNG : affichage du menu sous FGNG | |
+| bsk193 et Sword (Swordpdf) | [ps5-fgng](https://github.com/Swordpdf/ps5-fgng), avant appelé ps5-mvfg : affichage du menu sous FGNG, une formule de rangement de l'image (`krm_rt2.c`), idée du calque | GPL-3.0 |
 | ZiZc3 | VI-Patch : réglage de la première personne, repéré dans son outil | |
 
 ## GTA V
