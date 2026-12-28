@@ -1,5 +1,5 @@
 /* ch_self.h - joueur et recherche */
-static int f_god, f_life, f_norag, f_breath, f_stam, f_focus, f_sweat, c_sweat, f_jump, c_jump = 5, f_run, c_run = 1, f_inv, c_slow, c_ff, c_ffr = 9;
+static int f_god, f_life, f_norag, f_breath, f_stam, f_focus, f_sweat, c_sweat, f_propre, f_jump, c_jump = 5, f_run, c_run = 1, f_inv, c_slow, c_ff, c_ffr = 9;
 static int f_ignore, f_multi, f_dash, f_wing, f_heroland = 1, f_slowjump, f_slowaim, f_trail;
 static const char *const O_RUN[] = { "x2", "x3", "x4", "x5" }, *const O_SLOW[] = { "Non", "75 %", "50 %", "25 %" }, *const O_FF[] = { "Non", "Pousser", "Exploser", "Les deux" };
 static void a_heal(int a)
@@ -10,7 +10,7 @@ static void a_heal(int a)
 static void a_armor(int a) { (void)a; int n = 0; for (int i = 0; i < 6; i++) { float m = NF(N_GARM, ME, i); if (m > 0.f) { NC(N_SARM, ME, m, i); n++; } } if (n) good("Armure rechargée"); else bad("Mets d'abord un gilet"); }
 static void a_clean(int a)
 {
-    (void)a; NC(0x7043c40ull, ME); NC(0x7055e90ull, ME, 0, 0); NC(0x703c290ull, ME); NC(0x703c380ull, ME); if (!f_sweat) NC(0x70380a0ull, ME); good("Tout propre");
+    NC(0x7043c40ull, ME); NC(0x7055e90ull, ME, 0, 0); NC(0x703c290ull, ME); NC(0x703c380ull, ME); if (!f_sweat) NC(0x70380a0ull, ME); if (!a) good("Tout propre");
 }
 static void god_set(H p, int on)
 {
@@ -42,6 +42,7 @@ static void self_tick(void)
     if (f_focus) { if (!fon) { fsav = NF(N_GFOCUS, ME, 0); fon = 1; } NC(N_SFOCUS, ME, 0, 1.f); fcap = NF(N_GFOCUS, ME, 0); }
     else if (fon) { fon = 0; if (fcap > 0) NC(N_SFOCUS, ME, 0, fsav / fcap); }
     static int slast; if (f_sweat && (keep_ped(&sp, &son, 1, 30) || slast != c_sweat)) { NC(0x7036ad0ull, ME, (float)c_sweat * .01f); slast = c_sweat; } else if (son && !f_sweat) { NC(0x7036ad0ull, sp, -1.f); son = 0; }
+    if (f_propre && EVERY(60)) a_clean(1);
     if (f_inv ? (!visoff || EVERY(15)) : visoff) { NC(N_VIS, ME, !f_inv); visoff = f_inv; }
     /* ignores par tous */
     static int igon; static H igp;

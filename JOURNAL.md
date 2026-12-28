@@ -4,6 +4,9 @@ Le projet a commencé fin novembre 2026 et n'est arrivé sur GitHub que le 24 d�
 
 ## Décembre 2026
 
+**28**
+- Option « Rester propre » dans Joueur, Corps : sang, saleté et eau partent tout seuls. Pas encore confirmée en jeu.
+
 **27**
 - Menu v32 : s'asseoir sur un banc, puis en haut du dossier (L1 + Bas). Haut du dossier vu en jeu. Murets ajoutés, pas encore confirmés en jeu.
 - Crocodile du survêt refait façon broderie, image plus fine sur la veste. Validé en jeu.
