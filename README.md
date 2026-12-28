@@ -1,5 +1,7 @@
 # Menu CHAMPION
 
+**English:** CHAMPION is Krimo's single-player mod menu for GTA VI on a jailbroken PS5 (`PPSA38500` 01.002.001), with GTA V and PC versions. It includes real cars, outfits, a Spider-Man plugin, dances and benches to sit on. Source code only, menu and documentation in French.
+
 Menu solo de Krimo pour GTA VI sur PS5 (`PPSA38500` 01.002.001), avec ses versions GTA V et PC.
 
 | Dossier | Contenu |
