@@ -65,4 +65,4 @@ Fichiers du jeu et de Sony, menu Leonida / Champions d'origine, danses et musiqu
 - [gta6-vehicules](https://github.com/Kr1mX06/gta6-vehicules) : fabrication des 11 voitures de la page « Vraies voitures »
 - [gta6-spider-man](https://github.com/Kr1mX06/gta6-spider-man) : plugin Toile, ses poses et ses essais
 
-À moi, aux autres : [ORIGINE.md](ORIGINE.md) · Auteurs : [CREDITS.md](CREDITS.md)
+Licence [MIT](LICENSE) sur mon travail : garde mon nom, Rim-K06510. Le reste : [CREDITS.md](CREDITS.md)

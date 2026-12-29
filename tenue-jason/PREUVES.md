@@ -50,4 +50,4 @@ Pas encore de capture de la version finale ici.
 - Les baskets finales sont faites à partir d'une photo du vrai modèle Nike AJ2029-100 : la photo n'est pas à moi et n'est pas ici.
 - [openrage](https://github.com/ragetools/openrage) (ragetools) lit et refait les images du jeu.
 
-Le reste du dépôt : [ORIGINE.md](../ORIGINE.md).
+Le reste du dépôt : [CREDITS.md](../CREDITS.md).
